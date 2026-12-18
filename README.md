@@ -2,14 +2,14 @@
 
 A study app for the Slavic Cultures final: passage identification (Part I) and essay practice (Part II).
 It is one HTML file that runs in your browser. AI grading of your written answers is optional and uses
-the Codex CLI with your own ChatGPT account.
+either the Codex CLI (your ChatGPT account) or the Antigravity CLI (your Google account).
 
 ## Quick start (no setup, no AI grading)
 
 1. Download this repository: green **Code** button → **Download ZIP**, then unzip. Or `git clone` it.
 2. Double-click `Slavic_Exam_Trainer.html`.
 
-Everything works this way except the "Grade with Codex" buttons: you grade your own speaker, theme and
+Everything works this way except the AI grading buttons: you grade your own speaker, theme and
 essay answers against the model answers.
 
 ## What is in it
@@ -31,45 +31,79 @@ essay answers against the model answers.
 The default deck is the post-midterm works, which are the only ones eligible for identifications.
 "All texts" adds the pre-midterm works.
 
-## AI grading with Codex (optional)
+## AI grading (optional)
 
-With this on, Codex reads your speaker/theme answers, outlines and essays and returns a score with
-specific things to fix. It takes about 10 seconds per answer.
+With this on, an AI grader reads your speaker/theme answers, outlines and essays and returns a score
+with specific things to fix. You need **Python 3** (already on most Macs: check with
+`python3 --version`) and **one** of the two graders below. Pick whichever account you already have.
 
-You need:
+### Option A: Codex (ChatGPT account)
 
-- **Python 3** (already on most Macs: check with `python3 --version`).
-- **The Codex CLI**, signed in with a ChatGPT account whose plan includes Codex, or with an OpenAI API key.
+Tested: this is what the app was built with. About 10 seconds per answer.
 
-### 1. Install the Codex CLI
+1. Install the Codex CLI. With Node.js installed:
 
-With Node.js installed:
+   ```
+   npm install -g @openai/codex
+   ```
 
-```
-npm install -g @openai/codex
-```
+   Other install options are in OpenAI's instructions: https://developers.openai.com/codex/cli
 
-Other install options (Homebrew, direct download) are in OpenAI's instructions:
-https://developers.openai.com/codex/cli
+2. Sign in. A browser window opens: choose **Sign in with ChatGPT**. Your plan has to include Codex
+   (or use an OpenAI API key). Grading counts against your own usage.
 
-### 2. Sign in
+   ```
+   codex login
+   ```
 
-```
-codex login
-```
+3. Check that it works. You should see `ready` after a few seconds:
 
-A browser window opens: choose **Sign in with ChatGPT** and log in. Grading counts against your own
-Codex usage.
+   ```
+   codex exec --skip-git-repo-check "Reply with the single word: ready"
+   ```
 
-### 3. Check that it works
+### Option B: Antigravity (Google account)
 
-```
-codex exec --skip-git-repo-check "Reply with the single word: ready"
-```
+Not tested on a real install: the integration follows Google's headless-mode documentation
+(https://antigravity.google/docs/cli/headless), so do the check in step 3 before relying on it.
 
-You should see `ready` after a few seconds. If you get a login or plan error, fix that before going on.
+1. Install the Antigravity CLI (the command is called `agy`).
 
-### 4. Start the trainer with grading on
+   macOS or Linux:
+
+   ```
+   curl -fsSL https://antigravity.google/cli/install.sh | bash
+   ```
+
+   Windows PowerShell:
+
+   ```
+   irm https://antigravity.google/cli/install.ps1 | iex
+   ```
+
+   Open a new terminal afterwards and confirm with `agy --version`.
+
+2. Sign in with your Google account, then confirm you are signed in:
+
+   ```
+   agy login
+   agy login --status
+   ```
+
+   If `agy` asks whether to trust a folder the first time you run it, run `agy` once by itself,
+   answer the prompt, and quit.
+
+3. Check that headless mode works. This must print a line of JSON containing `"status":"SUCCESS"`
+   within about a minute:
+
+   ```
+   agy -p "Reply with the single word: ready" --output-format json
+   ```
+
+   If it hangs or prints `interrupted`, that is a known problem with some `agy` versions when run
+   from another program: update `agy`, and if it still hangs use Codex instead.
+
+### Start the trainer with grading on
 
 - **Mac**: double-click `Start Trainer.command`. If macOS refuses to open it (this happens with ZIP
   downloads), right-click it → **Open**, or use the Terminal command below.
@@ -81,32 +115,42 @@ You should see `ready` after a few seconds. If you get a login or plan error, fi
 
   On Windows use `python grade_server.py`.
 
-Your browser opens at http://127.0.0.1:8765. Leave the terminal window open while you study and press
-Ctrl+C in it to stop.
+The launcher uses Codex if it is installed, otherwise Antigravity. To choose yourself:
 
-"Grade with Codex" buttons now appear after you type a speaker or theme answer and reveal the model,
-on the mock exam's grading page, and in the essay drills.
+```
+python3 grade_server.py --grader agy
+python3 grade_server.py --grader codex
+```
+
+The terminal prints which grader it found. Your browser opens at http://127.0.0.1:8765. Leave the
+terminal window open while you study and press Ctrl+C in it to stop.
+
+Grade buttons now appear after you type a speaker or theme answer and reveal the model, on the mock
+exam's grading page, and in the essay drills.
 
 ### Good to know
 
 - **Use one way of opening the app.** Progress is stored by your browser separately for the
   double-clicked file and for the http://127.0.0.1:8765 address. If you want AI grading, always start
   it with the launcher.
-- **Privacy.** Your answers, and the short passage they are about, are sent to OpenAI through your Codex
-  login. Nothing else leaves your computer. The helper accepts requests only from the trainer page on
-  your own machine, and Codex runs read-only in an empty temporary folder.
+- **Privacy.** Your answers, and the short passage they are about, are sent to OpenAI (Codex) or Google
+  (Antigravity) through your own login. Nothing else leaves your computer. The helper accepts requests
+  only from the trainer page on your own machine, and the grader runs in an empty temporary folder:
+  Codex in a read-only sandbox, Antigravity with no actions pre-approved.
 - **Your answers are saved** in the History tab and, when the launcher is running, in
   `answers_log.jsonl` in this folder.
-- **Treat the grades as a strict second reader**, not as a prediction of your mark. Codex grades against
-  the model answers in the app, not against the professor's rubric.
+- **Treat the grades as a strict second reader**, not as a prediction of your mark. The grader works
+  from the model answers in the app, not from the professor's rubric.
 
 ### Troubleshooting
 
 | What you see | What to do |
 |---|---|
 | "AI grading is off in this window" | You opened the HTML file directly. Start with the launcher and use the http://127.0.0.1:8765 tab. |
-| "Grading failed: Codex returned nothing…" | Run the check in step 3. Usually you are not signed in (`codex login`) or the plan has no Codex access. |
-| `codex: command not found` | The CLI is not installed or not on your PATH. Redo step 1, then open a new terminal. |
+| "Grading failed: Codex returned nothing…" | Run the Codex check in step 3. Usually you are not signed in (`codex login`) or the plan has no Codex access. |
+| "Grading failed: Antigravity returned nothing / did not finish…" | Run the Antigravity check in step 3. Usually you are not signed in (`agy login`), or your `agy` version hangs in headless mode. |
+| "Antigravity took too long" | The same headless hang: update `agy` or switch to Codex. |
+| "No grader is installed" or `command not found` | The CLI is not installed or not on your PATH. Redo step 1, then open a new terminal. |
 | "The trainer already seems to be running" | It is: use the tab that just opened, or stop the other terminal window first. |
 | Port 8765 is used by something else | Change `PORT` near the top of `grade_server.py`. |
 

@@ -121,6 +121,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 "use strict";
 const DATA = /*__DATA__*/{cards:[],essay:{works:{},themes:[],prompts:[],pairs:[]}}/*__END__*/;
 
+let AI=false, AINAME='the AI grader'; // set by grade_server.py's /api/ping
 /* ---------- works ---------- */
 // kind: text | film | music. authorKeys: surnames/aliases accepted in typed mode. need: tokens required to disambiguate.
 const WORKS = [
@@ -186,7 +187,7 @@ const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){
 const st = id => S.cards[id] || (S.cards[id]={level:1, box:0, due:0, seen:0, right:0, wrong:0, bc:null});
 const today = ()=> new Date().toISOString().slice(0,10);
 const MIN=60000, DAY=86400000;
-/* ---------- answer history (what you typed + Codex feedback) ---------- */
+/* ---------- answer history (what you typed + AI feedback) ---------- */
 const LOGKEY='slavTrainer.log.v1';
 let LOG=(()=>{ try{ return JSON.parse(localStorage.getItem(LOGKEY)||'[]'); }catch(e){ return []; } })();
 function logSave(e){ if(!LOG.includes(e)) LOG.push(e); if(LOG.length>1500) LOG=LOG.slice(-1500);
@@ -196,8 +197,8 @@ function logSave(e){ if(!LOG.includes(e)) LOG.push(e); if(LOG.length>1500) LOG=L
 function logNew(type,title,context,parts,meta){ return logSave({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), t:new Date().toISOString(), type, title, context:context||'', parts:parts.filter(x=>x[1]&&String(x[1]).trim()), meta:meta||{}}); }
 
 /* ---------- AI grading (only when served by grade_server.py) ---------- */
-let AI=false;
-if(location.protocol.startsWith('http')) fetch('/api/ping').then(r=>r.json()).then(j=>{ if(j&&j.ok){ AI=true; if(!document.querySelector('textarea')||!document.activeElement||!/TEXTAREA|INPUT/.test(document.activeElement.tagName)) render(); } }).catch(()=>{});
+
+if(location.protocol.startsWith('http')) fetch('/api/ping').then(r=>r.json()).then(j=>{ if(j&&j.ok){ AI=true; if(j.grader) AINAME=String(j.grader); if(!document.querySelector('textarea')||!document.activeElement||!/TEXTAREA|INPUT/.test(document.activeElement.tagName)) render(); } }).catch(()=>{});
 async function aiCall(kind,data){
   const r=await fetch('/api/grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,data})});
   let j; try{ j=await r.json(); }catch(e){ throw new Error('The grading helper did not answer.'); }
@@ -208,7 +209,7 @@ const idData = (card,b,c) => ({work:wi(card.work), item_kind:card.kind||'passage
 const promptData = p => ({question:p.text, constraints:p.constraints, model_thesis:p.thesis, model_outline:p.outline.map(o=>({work:plainTitle(W[o.work]),point:o.point,evidence:o.evidence})), model_comparison:p.compare});
 function aiResultEl(r){
   const sc = r.b_score!=null ? `Speaker and characters ${r.b_score} / 2 · Themes ${r.c_score} / 3` : `Score ${r.score} / ${r.max}`;
-  return h('dl',{class:'model'},h('dt',null,'Codex grade'),h('dd',null,h('b',null,sc)),h('dd',null,r.feedback),
+  return h('dl',{class:'model'},h('dt',null,AINAME+' grade'),h('dd',null,h('b',null,sc)),h('dd',null,r.feedback),
     r.strengths&&r.strengths.length?[h('dt',null,'Strengths'),h('dd',null,h('ul',{class:'tight'},r.strengths.map(x=>h('li',null,x))))]:null,
     r.fixes&&r.fixes.length?[h('dt',null,'To fix'),h('dd',null,h('ul',{class:'tight'},r.fixes.map(x=>h('li',null,x))))]:null);
 }
@@ -216,9 +217,9 @@ function aiBox(store, kind, dataFn, opts={}){ // store.ai = {state:'busy'|'done'
   const box=h('div',{style:'margin:10px 0'});
   const run=async()=>{ store.ai={state:'busy'}; store._draw(); try{ const r=await aiCall(kind,dataFn()); store.ai={state:'done',r}; if(store.logEntry){ store.logEntry.ai=r; logSave(store.logEntry); } if(opts.onDone) opts.onDone(r); }catch(e){ store.ai={state:'err',err:String(e.message||e)}; } store._draw(); };
   const draw=()=>{ const a=store.ai;
-    if(!AI){ box.replaceChildren(h('p',{class:'small muted'},'AI grading is off in this window. Open the app with “Start Trainer.command” to have Codex grade this.')); return; }
-    if(!a) box.replaceChildren(h('button',{class:'btn ghost sm',onclick:run},opts.label||'Grade with Codex'));
-    else if(a.state==='busy') box.replaceChildren(h('p',{class:'small muted'},'Codex is reading your answer… this usually takes 10–30 seconds.'));
+    if(!AI){ box.replaceChildren(h('p',{class:'small muted'},'AI grading is off in this window. Open the app with “Start Trainer.command” to have '+AINAME+' grade this.')); return; }
+    if(!a) box.replaceChildren(h('button',{class:'btn ghost sm',onclick:run},opts.label||'Grade with '+AINAME));
+    else if(a.state==='busy') box.replaceChildren(h('p',{class:'small muted'},AINAME+' is reading your answer… this usually takes 10–30 seconds.'));
     else if(a.state==='done') box.replaceChildren(aiResultEl(a.r));
     else box.replaceChildren(h('div',{class:'verdict warn'},'Grading failed: '+a.err),h('button',{class:'btn ghost sm',onclick:run},'Try again')); };
   store._draw=draw; draw(); return box;
@@ -493,13 +494,13 @@ function renderMockGrade(){
   saveBtn.textContent='Save result';
   saveBtn.onclick=()=>{ S.mocks.push({date:today(),score:total(),mins:Math.round(mock.elapsed/60000)});
     for(const it of used){ const s=st(it.card.id), ok=it.tOk&&it.aOk; s.seen++; ok?s.right++:s.wrong++; if(!ok){ s.due=Date.now()+MIN; s.box=0; } s.bc = it.cPts>=2?2:it.cPts>=1?1:0; }
-    logNew('mock','Mock exam · '+total()+' / 49','Time '+fmt(mock.elapsed), used.map(it=>[plainTitle(W[it.card.work])+' ('+((it.tOk?1:0)+(it.aOk?1:0)+it.bPts+it.cPts)+' / 7)', 'A: '+(it.a||'—')+', '+(it.t||'—')+'\nB: '+(it.b||'—')+'\nC: '+(it.c||'—')+(it.ai&&it.ai.state==='done'?'\nCodex: '+it.ai.r.feedback:'')]), {score:total(), mins:Math.round(mock.elapsed/60000)});
+    logNew('mock','Mock exam · '+total()+' / 49','Time '+fmt(mock.elapsed), used.map(it=>[plainTitle(W[it.card.work])+' ('+((it.tOk?1:0)+(it.aOk?1:0)+it.bPts+it.cPts)+' / 7)', 'A: '+(it.a||'—')+', '+(it.t||'—')+'\nB: '+(it.b||'—')+'\nC: '+(it.c||'—')+(it.ai&&it.ai.state==='done'?'\n'+AINAME+': '+it.ai.r.feedback:'')]), {score:total(), mins:Math.round(mock.elapsed/60000)});
     save(); mock=null; renderMock(); };
   const aiAll=async()=>{ mock.aiBusy=true; renderMockGrade(); const m=mock; let i=0;
     const worker=async()=>{ while(i<used.length){ const it=used[i++]; try{ const r=await aiCall('id',idData(it.card,it.b,it.c)); it.bPts=r.b_score; it.cPts=r.c_score; it.ai={state:'done',r}; }catch(e){ it.ai={state:'err',err:String(e.message||e)}; } } };
     await Promise.all([worker(),worker(),worker()]); m.aiBusy=false; if(mock===m&&view==='mock') renderMockGrade(); };
-  const out=[h('h1',null,'Mock exam: grading'),h('p',{class:'muted'},'Time: '+fmt(mock.elapsed)+'. Each ID is worth 7: author 1, title 1, speaker and characters 2, themes 3. Grade B and C yourself against the model, or let Codex do it and adjust.'),
-    AI ? h('div',{class:'row'},h('button',{class:'btn',disabled:!!mock.aiBusy,onclick:aiAll},mock.aiBusy?'Codex is grading seven answers… about a minute':'Grade B and C with Codex')) : h('p',{class:'small muted'},'AI grading is off in this window. Open the app with “Start Trainer.command” to have Codex grade B and C.')];
+  const out=[h('h1',null,'Mock exam: grading'),h('p',{class:'muted'},'Time: '+fmt(mock.elapsed)+'. Each ID is worth 7: author 1, title 1, speaker and characters 2, themes 3. Grade B and C yourself against the model, or let '+AINAME+' do it and adjust.'),
+    AI ? h('div',{class:'row'},h('button',{class:'btn',disabled:!!mock.aiBusy,onclick:aiAll},mock.aiBusy?AINAME+' is grading seven answers… about a minute':'Grade B and C with '+AINAME)) : h('p',{class:'small muted'},'AI grading is off in this window. Open the app with “Start Trainer.command” to have '+AINAME+' grade B and C.')];
   mock.items.forEach((it,i)=>{
     const w=W[it.card.work], card=it.card;
     const p=h('div',{class:'panel'},h('div',{class:'row spread'},h('b',null,(i+1)+'.'),h('span',{class:'pill'},it.use?'answered':'skipped')),cardBody(card),
@@ -511,7 +512,7 @@ function renderMockGrade(){
       p.append(h('div',{class:'two'},
         h('div',null,h('label',null,'B · yours'),h('div',{class:'mine'},it.b||'(blank)'),h('dl',{class:'model'},card.speaker&&[h('dt',null,'Speaker'),h('dd',null,card.speaker)],card.characters&&[h('dt',null,'Characters'),h('dd',null,card.characters)]),h('div',{class:'row'},h('span',{class:'small muted'},'Points (0–2)'),seg('bPts',2))),
         h('div',null,h('label',null,'C · yours'),h('div',{class:'mine'},it.c||'(blank)'),h('dl',{class:'model'},h('dt',null,'Theme (model)'),h('dd',null,card.themes)),h('div',{class:'row'},h('span',{class:'small muted'},'Points (0–3)'),seg('cPts',3)))));
-      if(it.ai&&it.ai.state==='done') p.append(aiResultEl(it.ai.r)); else if(it.ai&&it.ai.state==='err') p.append(h('div',{class:'verdict warn'},'Codex could not grade this one: '+it.ai.err));
+      if(it.ai&&it.ai.state==='done') p.append(aiResultEl(it.ai.r)); else if(it.ai&&it.ai.state==='err') p.append(h('div',{class:'verdict warn'},AINAME+' could not grade this one: '+it.ai.err));
     } else p.append(h('dl',{class:'model'},card.themes&&[h('dt',null,'Theme (model)'),h('dd',null,card.themes)],card.tell&&[h('dt',null,'How to recognise it'),h('dd',null,card.tell)]));
     out.push(p);
   });
@@ -524,7 +525,7 @@ let essayTab=null, ES={};
 const ETABS=[['themes','Theme → texts','Given a theme, name three or four texts that fit and a concrete scene for each.'],
  ['outline','Five-minute outline','A likely prompt and a timer: thesis, one bullet per text, the comparison.'],
  ['planner','Two-essay planner','Five prompts, pick two, assign texts. The exam rules are checked for you.'],
- ['full','Full timed essay','Write one 300–500 word answer against the clock; Codex grades it out of 25.'],
+ ['full','Full timed essay','Write one 300–500 word answer against the clock; '+AINAME+' grades it out of 25.'],
  ['pairs','Pairings','Two texts: one sentence on how they are alike, one on how they differ.'],
  ['evidence','Evidence recall','One text: list the scenes, characters and symbols you could cite.']];
 function workChips(sel, onToggle, opts={}){ // sel: Set
@@ -620,7 +621,7 @@ function essFull(){
     const n=wc(ES.text);
     panel.append(h('p',{class:'stat'},h('b',null,n),' words in ',h('b',null,fmt(ES.took)),n<300?' · under the 300-word minimum':n>500?' · over 500 words':''),
       h('div',{class:'mine',style:'font-style:normal;color:var(--ink);font:16px/1.6 var(--serif)'},ES.text),
-      aiBox(ES,'essay',()=>Object.assign(promptData(p),{works_in_model:p.outline.map(o=>wi(o.work)),all_course_texts:WORKS.map(w=>plainTitle(w)+(w.author?' ('+w.author+')':'')+(w.post?'':' [pre-midterm]')),student:{essay:ES.text,word_count:n,minutes_taken:Math.round(ES.took/6000)/10}}),{label:'Grade this essay with Codex'}),
+      aiBox(ES,'essay',()=>Object.assign(promptData(p),{works_in_model:p.outline.map(o=>wi(o.work)),all_course_texts:WORKS.map(w=>plainTitle(w)+(w.author?' ('+w.author+')':'')+(w.post?'':' [pre-midterm]')),student:{essay:ES.text,word_count:n,minutes_taken:Math.round(ES.took/6000)/10}}),{label:'Grade this essay with '+AINAME}),
       h('h3',null,'One model plan for this prompt'),modelOutline(p),
       h('button',{class:'btn',onclick:()=>{ES={};renderEssay();window.scrollTo(0,0);}},'Next prompt'));
   }
@@ -703,7 +704,7 @@ function renderHistory(){
   const list=LOG.filter(e=>histFilter==='all'||e.type===histFilter).slice().reverse();
   const when=t=>{ const d=new Date(t); return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); };
   const grade=e=>!e.ai?'':e.ai.b_score!=null?`B ${e.ai.b_score}/2 · C ${e.ai.c_score}/3`:`${e.ai.score} / ${e.ai.max}`;
-  const out=[h('h1',null,'History'),h('p',{class:'muted'},'Everything you typed for speaker and theme answers, mock exams and essay drills, with Codex’s feedback when you asked for it. Stored in this browser'+(AI?' and in answers_log.jsonl in the trainer folder.':'. Open the app with “Start Trainer.command” to also keep a copy on disk.')),
+  const out=[h('h1',null,'History'),h('p',{class:'muted'},'Everything you typed for speaker and theme answers, mock exams and essay drills, with '+AINAME+'’s feedback when you asked for it. Stored in this browser'+(AI?' and in answers_log.jsonl in the trainer folder.':'. Open the app with “Start Trainer.command” to also keep a copy on disk.')),
     h('div',{class:'row spread'},h('div',{class:'seg'},HTYPES.map(([k,l])=>h('button',{class:histFilter===k?'on':'',onclick:()=>{histFilter=k;renderHistory();}},l))),
       h('div',{class:'row'},h('button',{class:'btn ghost sm',disabled:!LOG.length,onclick:()=>{ const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(LOG,null,1)],{type:'application/json'})),download:'slavic_trainer_history.json'}); document.body.append(a); a.click(); a.remove(); }},'Export'),
         h('button',{class:'btn ghost sm',disabled:!LOG.length,onclick:()=>{ if(histClear){ LOG=[]; try{localStorage.setItem(LOGKEY,'[]');}catch(x){} histClear=false; } else histClear=true; renderHistory(); }},histClear?'Click again to clear the browser copy':'Clear')))];
