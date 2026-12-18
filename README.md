@@ -4,6 +4,18 @@ A study app for the Slavic Cultures final: passage identification (Part I) and e
 It is one HTML file that runs in your browser. AI grading of your written answers is optional and uses
 either the Codex CLI (your ChatGPT account) or the Antigravity CLI (your Google account).
 
+## Windows: one-file setup
+
+1. Download this repository (green **Code** button → **Download ZIP**, then unzip) or `git clone` it.
+2. Double-click **`Start Trainer (Windows).bat`**.
+
+The first time, it installs Python if you do not have it, asks which AI grader you want
+(Antigravity with a Google account, Codex with a ChatGPT account, or none), installs it, opens the
+sign-in page, and starts the trainer in your browser. After that, double-click the same file whenever
+you want to study. If Windows shows a "Windows protected your PC" box, click **More info** →
+**Run anyway**. If Python was only just installed and the script says it cannot see it yet, close the
+window and run the file again.
+
 ## Quick start (no setup, no AI grading)
 
 1. Download this repository: green **Code** button → **Download ZIP**, then unzip. Or `git clone` it.

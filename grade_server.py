@@ -23,7 +23,9 @@ GRADERS = {"codex": "Codex", "agy": "Antigravity"}
 
 
 def find(name):
-    extra = [os.path.expanduser("~/.local/bin"), "/opt/homebrew/bin", "/usr/local/bin"]
+    extra = [os.path.expanduser("~/.local/bin"), "/opt/homebrew/bin", "/usr/local/bin",
+             os.path.join(os.environ.get("LOCALAPPDATA", ""), "agy", "bin"),  # Windows: Antigravity installer
+             os.path.join(os.environ.get("APPDATA", ""), "npm")]             # Windows: npm global (Codex)
     return shutil.which(name) or shutil.which(name, path=os.pathsep.join(extra))
 
 
@@ -130,6 +132,8 @@ def run_agy(prompt, kind, tmp):
     prompt += ("\n\nAnswer with one JSON object and nothing else (no code fence, no commentary). "
                "It must match this JSON schema exactly:\n" + json.dumps(schema(kind)))
     cmd = [GRADER_BIN, "-p", prompt, "--output-format", "json"]
+    if os.name == "nt" and len(prompt) > 30000:  # Windows caps a command line at about 32,000 characters
+        raise RuntimeError("This answer is too long for Antigravity on Windows. Shorten it, or use Codex.")
     p = subprocess.run(cmd, cwd=tmp, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT)
     out = (p.stdout or "").strip()
     try:
