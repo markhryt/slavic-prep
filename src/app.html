@@ -181,7 +181,7 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 
 /* ---------- storage ---------- */
 const KEY='slavTrainer.v1';
-const def = ()=>({cards:{}, conf:{}, settings:{mode:'ladder', pre:false, bc:true}, mocks:[], essay:{themes:{},prompts:{},pairs:0,evidence:0,plans:0}, days:{}});
+const def = ()=>({cards:{}, conf:{}, settings:{mode:'ladder', pre:false, bc:true, order:'breadth'}, mocks:[], auth:{}, essay:{themes:{},prompts:{},pairs:0,evidence:0,plans:0}, days:{}});
 let S = (()=>{ try{ const d=def(), s=JSON.parse(localStorage.getItem(KEY)||'{}'); return Object.assign(d,s,{settings:Object.assign(d.settings,s.settings||{}), essay:Object.assign(d.essay,s.essay||{})}); }catch(e){ return def(); } })();
 const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
 const st = id => S.cards[id] || (S.cards[id]={level:1, box:0, due:0, seen:0, right:0, wrong:0, bc:null});
@@ -254,37 +254,50 @@ function nextCard(){
   const notRecent = d.filter(c=>!recent.includes(c.id));
   const pool = notRecent.length ? notRecent : d;
   const lastWork = recent.length ? C[recent[recent.length-1]]?.work : null;
+  const lastWorks = new Set(recent.slice(-5).map(id=>C[id]&&C[id].work));
+  const spread = list => { const a=list.filter(c=>!lastWorks.has(c.work)); if(a.length) return a; const b=list.filter(c=>c.work!==lastWork); return b.length?b:list; };
+  if(S.settings.order!=='review' && !pairFilter){ contrast=null;
+    const unseen=pool.filter(c=>!S.cards[c.id] || !S.cards[c.id].seen);
+    if(unseen.length){ // take from the work with the smallest share seen, so long and short works run out together
+      const seenBy={}, totBy={}; for(const c of d){ totBy[c.work]=(totBy[c.work]||0)+1; const x=S.cards[c.id]; if(x&&x.seen) seenBy[c.work]=(seenBy[c.work]||0)+1; }
+      const share=c=>(seenBy[c.work]||0)/totBy[c.work], cand=spread(unseen), min=Math.min(...cand.map(share));
+      return pick(cand.filter(c=>share(c)<=min+0.0001)); }
+    // everything seen: go round again, fewest views first, then longest ago
+    const minSeen=Math.min(...pool.map(c=>S.cards[c.id].seen));
+    const round=spread(pool.filter(c=>S.cards[c.id].seen===minSeen)).sort((a,b)=>(S.cards[a.id].last||0)-(S.cards[b.id].last||0));
+    return pick(round.slice(0,10)); }
   if(contrast){ const cw=contrast; contrast=null; const cs=pool.filter(c=>c.work===cw); if(cs.length){ const fresh=cs.filter(c=>!S.cards[c.id]||S.cards[c.id].due<=now); return pick(fresh.length?fresh:cs); } }
   const due = pool.filter(c=>S.cards[c.id] && S.cards[c.id].seen && S.cards[c.id].due<=now).sort((a,b)=>S.cards[a.id].due-S.cards[b.id].due);
   const fresh = pool.filter(c=>!S.cards[c.id] || !S.cards[c.id].seen);
-  if(due.length && (!fresh.length || due.length>6 || Math.random()<0.7)) return pick(due.slice(0,3));
+  // new passages first: reviews only take about a third of the slots until the backlog grows or nothing new is left
+  if(due.length && (!fresh.length || Math.random() < Math.min(0.45, 0.25+due.length/120)))return pick(spread(due).slice(0,6));
   if(fresh.length){ // spread new cards across works: least-seen work first
     const seenBy={}; for(const c of d){ const s=S.cards[c.id]; if(s&&s.seen) seenBy[c.work]=(seenBy[c.work]||0)+1; }
-    let cand=fresh.filter(c=>c.work!==lastWork); if(!cand.length) cand=fresh;
+    const cand=spread(fresh);
     const min=Math.min(...cand.map(c=>seenBy[c.work]||0));
     return pick(cand.filter(c=>(seenBy[c.work]||0)===min)); }
   const rest = pool.slice().sort((a,b)=>S.cards[a.id].due-S.cards[b.id].due);
-  return pick(rest.slice(0,4));
+  return pick(spread(rest).slice(0,12));
 }
 function applyGrade(card, level, ok){
-  const s=st(card.id), now=Date.now(); s.seen++; ok?s.right++:s.wrong++;
+  const s=st(card.id), now=Date.now(); s.seen++; s.last=now; ok?s.right++:s.wrong++;
   const dkey=today(); S.days[dkey]=S.days[dkey]||{n:0,ok:0}; S.days[dkey].n++; if(ok) S.days[dkey].ok++;
   if(S.settings.mode==='ladder'){
-    if(ok){ if(s.level<3){ s.level++; s.due=now+3*MIN; } else { s.box=Math.min((s.box||0)+1,4); s.due=now+[0,20*MIN,DAY,3*DAY,6*DAY][s.box]; } }
-    else { s.level=Math.max(1,s.level-1); s.box=0; s.due=now+MIN; }
-  } else { s.due = now + (ok ? 15*MIN : MIN); if(ok && level===3) s.box=Math.max(s.box||0,1); if(!ok) s.box=0; }
+    if(ok){ if(s.level<3){ s.level++; s.due=now+12*MIN; } else { s.box=Math.min((s.box||0)+1,4); s.due=now+[0,20*MIN,DAY,3*DAY,6*DAY][s.box]; } }
+    else { s.level=Math.max(1,s.level-1); s.box=0; s.due=now+3*MIN; }
+  } else { s.due = now + (ok ? 30*MIN : 6*MIN); if(ok && level===3) s.box=Math.max(s.box||0,1); if(!ok) s.box=0; }
 }
 function noteConfusion(rightId, guessId){ if(!guessId||guessId===rightId) return; const k=[rightId,guessId].sort().join('|'); S.conf[k]=(S.conf[k]||0)+1; contrast=guessId; }
 function cardProgress(c){ const s=S.cards[c.id]; if(!s||!s.seen) return 0; return Math.min(1,(s.level-1)/2*0.6 + Math.min(s.box||0,2)/2*0.4); }
 function counts(){ const now=Date.now(), d=deck(); let due=0,fresh=0,solid=0; for(const c of d){ const s=S.cards[c.id]; if(!s||!s.seen) fresh++; else { if(s.due<=now) due++; if(s.level===3&&s.box>=1) solid++; } } return {due,fresh,solid,total:d.length}; }
 
 /* ---------- navigation ---------- */
-const VIEWS = [['id','Identify'],['mock','Mock exam'],['essay','Essays'],['progress','Progress'],['history','History']];
+const VIEWS = [['id','Identify'],['authors','Authors'],['mock','Mock exam'],['essay','Essays'],['progress','Progress'],['history','History']];
 let view='id', keyHandler=null, tick=null;
 function go(v){ view=v; keyHandler=null; if(tick){clearInterval(tick);tick=null;} render(); window.scrollTo(0,0); }
 function render(){
   const nav=document.getElementById('nav'); nav.replaceChildren(...VIEWS.map(([k,l])=>h('button',{class:view===k?'on':'',onclick:()=>go(k)},l)));
-  ({id:renderId, mock:renderMock, essay:renderEssay, progress:renderProgress, history:renderHistory})[view]();
+  ({id:renderId, authors:renderAuthors, mock:renderMock, essay:renderEssay, progress:renderProgress, history:renderHistory})[view]();
 }
 document.addEventListener('keydown',e=>{ if(document.querySelector('.overlay')){ if(e.key==='Escape') document.querySelector('.overlay').remove(); return; }
   const t=e.target.tagName; if(t==='TEXTAREA'||t==='INPUT'||t==='SELECT') return; if(e.metaKey||e.ctrlKey||e.altKey) return; if(keyHandler) keyHandler(e); });
@@ -296,7 +309,7 @@ function startCard(){ const card=nextCard(); if(!card){ cur=null; return; }
   const mode=S.settings.mode; const level = mode==='ladder' ? st(card.id).level : +mode;
   cur={card, level, phase:'answer', pickT:null, pickA:null, typedT:'', typedA:'', mineB:'', mineC:''};
 }
-function finalize(){ if(!cur||cur.done) return; cur.done=true; applyGrade(cur.card, cur.level, cur.ok); recent.push(cur.card.id); if(recent.length>4) recent.shift(); save(); }
+function finalize(){ if(!cur||cur.done) return; cur.done=true; applyGrade(cur.card, cur.level, cur.ok); recent.push(cur.card.id); if(recent.length>12) recent.shift(); save(); }
 function nextId(){ finalize(); startCard(); renderId(); window.scrollTo(0,0); }
 
 function renderId(){
@@ -307,13 +320,15 @@ function renderId(){
     h('button',{class:S.settings.mode===k?'on':'',title:k==='ladder'?'Each passage climbs from mode 1 to 3 as you get it right':'Force this mode for every card',onclick:()=>{S.settings.mode=k;save();cur=null;renderId();}},l)));
   const deckSeg = h('div',{class:'seg'}, [[false,'Post-midterm (ID-eligible)'],[true,'All texts']].map(([k,l])=>
     h('button',{class:(!pairFilter&&S.settings.pre===k)?'on':'',onclick:()=>{S.settings.pre=k;pairFilter=null;save();cur=null;renderId();}},l)));
-  const top = h('div',{class:'row spread'}, h('div',{class:'row'},modeSeg,deckSeg),
+  const orderSeg = h('div',{class:'seg'}, [['breadth','Breadth','Every passage once before any repeats; misses are not brought back early'],['review','Review misses','Passages you miss come back sooner; ones you know are spaced out']].map(([k,l,tip])=>
+    h('button',{class:(S.settings.order||'breadth')===k?'on':'',title:tip,onclick:()=>{S.settings.order=k;save();cur=null;renderId();}},l)));
+  const top = h('div',{class:'row spread'}, h('div',{class:'row'},modeSeg,deckSeg,orderSeg),
     h('label',{style:'margin:0;text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer'},
       h('input',{type:'checkbox',checked:S.settings.bc,onchange:e=>{S.settings.bc=e.target.checked;save();renderId();}}),'Speaker + theme step'));
   const stats = h('div',{class:'row',style:'margin-top:10px'},
     pairFilter && h('span',{class:'pill acc'},'Pair drill: '+pairFilter.map(i=>plainTitle(W[i])).join(' vs ')),
     pairFilter && h('button',{class:'btn ghost sm',onclick:()=>{pairFilter=null;cur=null;renderId();}},'Exit pair drill'),
-    h('span',{class:'stat'},h('b',null,cn.due),' due'), h('span',{class:'stat'},h('b',null,cn.fresh),' new'),
+    (S.settings.order==='review'||pairFilter) ? h('span',{class:'stat'},h('b',null,cn.due),' due') : h('span',{class:'stat'},h('b',null,cn.total-cn.fresh),' / ',cn.total,' seen'), h('span',{class:'stat'},h('b',null,cn.fresh),' new'),
     h('span',{class:'stat'},h('b',null,cn.solid),' / ',cn.total,' solid'),
     h('span',{class:'stat'},'today: ',h('b',null,dd.n),' answered',dd.n?` (${Math.round(100*dd.ok/dd.n)}% right)`:''));
   const out=[top,stats];
@@ -402,7 +417,7 @@ function feedbackUI(){
     card.characters && [h('dt',null,card.kind==='scene'||card.kind==='still'?'Who appears':'Characters referred to'),h('dd',null,card.characters)],
     card.themes && [h('dt',null,'Theme (model answer)'),h('dd',null,card.themes)],
     card.tell && [h('dt',null,'How to recognise it'),h('dd',null,card.tell)],
-    confused && ESSAY.works[confused.id] && [h('dt',null,'You mixed it up with '+plainTitle(confused)),h('dd',null,ESSAY.works[confused.id].gist+' A card from it comes next.')]);
+    confused && ESSAY.works[confused.id] && [h('dt',null,'You mixed it up with '+plainTitle(confused)),h('dd',null,ESSAY.works[confused.id].gist+' '+((S.settings.order==='review'||pairFilter)?'A card from it comes next.':''))]);
 
   if(!S.settings.bc){
     box.append(model(), h('div',{class:'row'},h('button',{class:'btn','data-focus':true,onclick:nextId},'Next'),h('span',{class:'small muted'},h('kbd',null,'Enter')),
@@ -671,6 +686,63 @@ function essEvidence(){
   else p.append(ES.mine&&h('div',{class:'mine'},ES.mine),ES.mine&&aiBox(ES,'short',()=>({task:'Evidence recall. The student was given one course text and asked to list from memory three specific scenes, characters, motifs or symbols they could cite in an essay.',work:wi(w.id),student:{recalled:ES.mine}})),h('dl',{class:'model'},h('dt',null,'What it is about'),h('dd',null,e.gist),h('dt',null,'Characters / key figures'),h('dd',null,h('ul',{class:'tight'},(e.characters||[]).map(x=>h('li',null,x)))),h('dt',null,'Citable details'),h('dd',null,h('ul',{class:'tight'},(e.evidence||[]).map(x=>h('li',null,x))))),
     h('button',{class:'btn',onclick:()=>{ES={};renderEssay();}},'Next text'));
   return p;
+}
+
+/* ================= AUTHORS (title <-> author) ================= */
+let AU=null; // {w, phase:'answer'|'feedback', ok, picked, typed, msg, ambAsked}
+function auSettings(){ return S.settings.au || (S.settings.au={dir:'t2a', input:'pick'}); }
+function auPool(){ return WORKS.filter(w=>w.author && (S.settings.pre || w.post)); }
+const auStat = id => S.auth[id] || (S.auth[id]={right:0,wrong:0,streak:0});
+function auNext(){
+  const pool=auPool(), last=AU&&AU.w; let cand=pool.filter(w=>w!==last); if(!cand.length) cand=pool;
+  // weak or unseen works come up more often
+  const wt=cand.map(w=>{ const a=S.auth[w.id]; if(!a) return 3; return 1/Math.pow(1+a.streak,2) + (a.wrong>a.right?0.5:0) + 0.05; });
+  let r=Math.random()*wt.reduce((x,y)=>x+y,0), i=0; while(i<cand.length-1 && (r-=wt[i])>0) i++;
+  AU={w:cand[i], phase:'answer', picked:null, typed:''};
+}
+function auGrade(ok){ AU.ok=ok; AU.phase='feedback'; const a=auStat(AU.w.id); if(ok){ a.right++; a.streak++; } else { a.wrong++; a.streak=0; } save(); renderAuthors(); }
+function renderAuthors(){
+  const st=auSettings(), pool=auPool();
+  if(!AU || !pool.includes(AU.w)) auNext();
+  const w=AU.w, t2a=st.dir==='t2a', known=pool.filter(x=>S.auth[x.id]&&S.auth[x.id].streak>=3).length;
+  const seg=(key,opts)=>h('div',{class:'seg'},opts.map(([k,l])=>h('button',{class:st[key]===k?'on':'',onclick:()=>{ st[key]=k; save(); AU=null; renderAuthors(); }},l)));
+  const deckSeg=h('div',{class:'seg'},[[false,'Post-midterm'],[true,'All texts']].map(([k,l])=>h('button',{class:S.settings.pre===k?'on':'',onclick:()=>{ S.settings.pre=k; save(); AU=null; renderAuthors(); }},l)));
+  const top=h('div',{class:'row spread'},h('div',{class:'row'},seg('dir',[['t2a','Title → author'],['a2t','Author → title']]),seg('input',[['pick','Pick'],['type','Type']]),deckSeg),
+    h('span',{class:'stat'},h('b',null,known),' / ',pool.length,' known (3 right in a row)'));
+  const panel=h('div',{class:'panel'});
+  panel.append(h('div',{class:'small muted'},t2a?'Who wrote or directed this?':'Which work is by this author or director?'),
+    h('div',{style:'font:600 30px/1.25 var(--serif);margin:10px 0 16px'},t2a?titleEl(w):w.author));
+  const next=()=>{ auNext(); renderAuthors(); window.scrollTo(0,0); };
+  if(AU.phase==='answer'){
+    if(st.input==='pick'){
+      panel.append(t2a ? authorBank(a=>{ AU.picked=a; auGrade(a===w.author); }) : titleBank(id=>{ AU.picked=id; auGrade(id===w.id); }));
+      keyHandler=null;
+    } else {
+      const inp=h('input',{type:'text','data-focus':true,autocomplete:'off',spellcheck:'false',placeholder:t2a?'Author or director':'Title',value:AU.typed});
+      const submit=()=>{ AU.typed=inp.value; if(!AU.typed.trim()){ inp.focus(); return; }
+        if(t2a){ const m=authorMatches(w,AU.typed); if(m==='amb' && !AU.ambAsked){ AU.ambAsked=true; AU.msg='Which Mandelstam? Add the first name, then check again.'; renderAuthors(); return; } auGrade(m==='ok'); }
+        else auGrade(titleMatches(w,AU.typed)); };
+      inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); submit(); } });
+      panel.append(inp,h('div',{class:'small',style:'color:var(--warn);min-height:20px;margin-top:6px'},AU.msg||''),
+        h('div',{class:'row'},h('button',{class:'btn',onclick:submit},'Check'),h('span',{class:'small muted'},'Spelling and accents are forgiven. A surname is enough.')));
+      keyHandler=null;
+    }
+  } else {
+    if(st.input==='pick') panel.append(t2a ? authorBank(()=>{},null,{right:w.author,wrong:AU.ok?null:AU.picked}) : titleBank(()=>{},null,{right:w.id,wrong:AU.ok?null:AU.picked}));
+    const e=ESSAY.works[w.id]||{};
+    const yours = AU.ok ? '' : st.input==='type' ? ' You wrote “'+AU.typed+'”.' : ' You chose '+(t2a?AU.picked:plainTitle(W[AU.picked]))+'.';
+    panel.append(h('div',{class:'verdict '+(AU.ok?'ok':'bad')},(AU.ok?'Correct.':'Not quite.')+yours,
+      h('div',{class:'ans'},w.author+', ',titleEl(w),w.kind==='film'?' (film, director)':'',e.year?' · '+e.year:'',e.lang?' · '+e.lang:'')),
+      e.gist&&h('p',{class:'muted'},e.gist));
+    if(!AU.ok && !t2a && st.input==='pick' && W[AU.picked] && W[AU.picked].author) panel.append(h('p',{class:'small muted'},plainTitle(W[AU.picked])+' is by '+W[AU.picked].author+'.'));
+    if(!AU.ok && t2a && st.input==='pick'){ const o=WORKS.find(x=>x.author===AU.picked); if(o) panel.append(h('p',{class:'small muted'},AU.picked+' is the '+(o.kind==='film'?'director':'author')+' of '+plainTitle(o)+'.')); }
+    panel.append(h('div',{class:'row'},h('button',{class:'btn','data-focus':true,onclick:next},'Next'),h('span',{class:'small muted'},h('kbd',null,'Enter')),
+      (!AU.ok && st.input==='type') && h('button',{class:'btn ghost sm',onclick:()=>{ const a=auStat(w.id); a.wrong--; a.right++; a.streak=1; AU.ok=true; save(); renderAuthors(); }},'My answer was right (count it)'),
+      h('button',{class:'btn ghost sm',onclick:()=>workSheet(w.id)},'Study sheet')));
+    keyHandler=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); next(); } };
+  }
+  main.replaceChildren(top,panel,h('p',{class:'small muted'},'Works you miss come back more often. The two music genres are left out because they have no single author.'));
+  const f=main.querySelector('[data-focus]'); if(f) f.focus();
 }
 
 /* ================= PROGRESS ================= */
