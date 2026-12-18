@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slavic Cultures Exam Trainer</title>
+<style>
+:root{
+  --bg:#f6f3ee; --panel:#fffdf9; --ink:#1f1b16; --muted:#6f675c; --line:#e2dbcf;
+  --accent:#8a2b2b; --accent-ink:#fff; --soft:#efe8dc;
+  --ok:#2f6b3f; --ok-bg:#e4f1e6; --bad:#a23a2a; --bad-bg:#f8e4df; --warn:#8a6412; --warn-bg:#f7edd2;
+  --serif: "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#17150f; --panel:#211e17; --ink:#ece6d9; --muted:#a39a8a; --line:#3a352a;
+    --accent:#d98a7a; --accent-ink:#1a120f; --soft:#2b271e;
+    --ok:#8fcf9c; --ok-bg:#1e3324; --bad:#f0a092; --bad-bg:#3b211c; --warn:#e6c370; --warn-bg:#3a3018; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:980px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font:600 17px var(--serif);letter-spacing:.2px;margin-right:auto}
+.brand small{font:400 12px var(--sans);color:var(--muted);margin-left:8px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--muted);font:500 14px var(--sans);padding:7px 12px;border-radius:8px;cursor:pointer}
+nav button:hover{background:var(--soft);color:var(--ink)}
+nav button.on{background:var(--ink);color:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:22px 20px 80px}
+h1{font:600 24px var(--serif);margin:0 0 4px}
+h2{font:600 18px var(--serif);margin:26px 0 8px}
+h3{font:600 14px var(--sans);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+p{margin:6px 0}
+.muted{color:var(--muted)} .small{font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--panel)}
+.seg button{background:none;border:0;border-right:1px solid var(--line);padding:6px 11px;font:500 13px var(--sans);color:var(--muted);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--soft);color:var(--ink)}
+.pill{display:inline-block;font:600 11px var(--sans);letter-spacing:.5px;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.pill.acc{background:var(--accent);color:var(--accent-ink)}
+.stat{font-size:13px;color:var(--muted)} .stat b{color:var(--ink);font-weight:600}
+.passage{font:18px/1.62 var(--serif);white-space:pre-wrap;margin:12px 0 4px;padding-left:16px;border-left:3px solid var(--accent)}
+.passage.scene{font-style:italic}
+.passage.verse{font-size:17px;line-height:1.5}
+img.still{max-width:100%;border-radius:8px;display:block;margin:12px 0}
+.bank{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:7px;margin:10px 0}
+.bank.narrow{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.opt{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:14px var(--sans);color:var(--ink);cursor:pointer;line-height:1.3}
+.opt:hover{border-color:var(--muted)}
+.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt:disabled{cursor:default;opacity:.85}
+.opt i{font-family:var(--serif)}
+.sep{grid-column:1/-1;font:600 11px var(--sans);letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:9px;padding:9px 16px;font:600 14px var(--sans);cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--muted)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.ok{background:var(--ok);color:var(--bg)} .btn.bad{background:var(--bad);color:var(--bg)} .btn.mid{background:var(--warn);color:var(--bg)}
+input[type=text],textarea,select{width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:15px var(--sans)}
+textarea{min-height:64px;resize:vertical;line-height:1.45}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+label{display:block;font:600 12px var(--sans);letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.verdict{border-radius:10px;padding:11px 14px;margin:12px 0;font-weight:500}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)} .verdict.bad{background:var(--bad-bg);color:var(--bad)} .verdict.warn{background:var(--warn-bg);color:var(--warn)}
+.verdict .ans{color:var(--ink);font-weight:400;margin-top:4px}
+.model{border:1px dashed var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--bg)}
+.model dt{font:600 12px var(--sans);letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.model dt:first-child{margin-top:0}
+.model dd{margin:2px 0 0}
+.mine{font-style:italic;color:var(--muted);white-space:pre-wrap}
+kbd{font:11px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:600 11px var(--sans);letter-spacing:.5px;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--soft)}
+.meter{height:7px;border-radius:9px;background:var(--soft);overflow:hidden;min-width:90px}
+.meter span{display:block;height:100%;background:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:4px 11px;font:13px var(--sans);cursor:pointer}
+.chip.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.film::before{content:"▸ ";opacity:.6}
+.chip.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.chip.neutral{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.chip:disabled{cursor:default}
+.rules{list-style:none;padding:0;margin:8px 0}
+.rules li{padding:3px 0 3px 24px;position:relative}
+.rules li::before{position:absolute;left:0;font-weight:700}
+.rules li.y::before{content:"✓";color:var(--ok)} .rules li.n::before{content:"✗";color:var(--bad)}
+.prompt{font:16px/1.55 var(--serif)}
+.pick{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;cursor:pointer;background:var(--panel)}
+.pick.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.timer{font:600 20px ui-monospace,Menlo,monospace}
+.timer.over{color:var(--bad)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px;z-index:20;overflow:auto}
+.sheet{background:var(--panel);border-radius:14px;max-width:680px;width:100%;padding:22px 24px;border:1px solid var(--line)}
+ul.tight{margin:4px 0;padding-left:20px} ul.tight li{margin:3px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer}
+.tile:hover{border-color:var(--muted)}
+.tile b{font:600 16px var(--serif);display:block;margin-bottom:4px}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand">Slavic Cultures <small>final exam trainer</small></div>
+  <nav id="nav"></nav>
+</div></header>
+<main id="main"></main>
+<script>
+"use strict";
+const DATA = /*__DATA__*/{cards:[],essay:{works:{},themes:[],prompts:[],pairs:[]}}/*__END__*/;
+
+/* ---------- works ---------- */
+// kind: text | film | music. authorKeys: surnames/aliases accepted in typed mode. need: tokens required to disambiguate.
+const WORKS = [
+ {id:'october', post:1, kind:'film', title:'October', author:'Sergei Eisenstein', aKeys:['eisenstein','eisenshtein','ejzenstejn'], tAlt:['October: Ten Days That Shook the World','Ten Days That Shook the World','Oktyabr','October 1917']},
+ {id:'epigram', post:1, kind:'text', title:'Mandelshtam’s Stalin epigram', author:'Osip Mandelstam', aKeys:['osip mandelstam','osip mandelshtam','o mandelstam','o mandelshtam','osip'], amb:['mandelstam','mandelshtam'], tAlt:['Stalin epigram','Mandelstam Stalin epigram','Mandelstams Stalin epigram','Mandelshtams Stalin epigram','Epigram on Stalin','The Stalin epigram','Stalin poem','We live deaf to the land beneath us','Kremlin mountaineer','Kremlin highlander']},
+ {id:'hope', post:1, kind:'text', title:'Hope against Hope', author:'Nadezhda Mandelstam', aKeys:['nadezhda mandelstam','nadezhda mandelshtam','n mandelstam','n mandelshtam','nadezhda','nadezda mandelstam'], amb:['mandelstam','mandelshtam'], tAlt:['Hope Against Hope: A Memoir']},
+ {id:'levite', post:1, kind:'text', title:'“Introduction to the Projected Anthology Auschwitz”', author:'Avrom Levite', aKeys:['levite','levit'], tAlt:['Introduction to the Projected Anthology Auschwitz','Introduction to an Anthology Auschwitz','Introduction to the Anthology Auschwitz','Introduction to Auschwitz Anthology','Introduction to the Projected Anthology','Auschwitz anthology','Anthology Auschwitz','Projected Anthology Auschwitz']},
+ {id:'szlengel', post:1, kind:'text', title:'Poems 1941-1943', author:'Władysław Szlengel', aKeys:['szlengel','shlengel','slengel'], tAlt:['Poems','Poems 1941-43','Poems 1941 1943','What I Read to the Dead','Szlengel poems']},
+ {id:'fucik', post:1, kind:'text', title:'Notes from the Gallows', author:'Julius Fučík', aKeys:['fucik','fuchik'], tAlt:['Report from the Gallows','Reportage Written on the Gallows','Notes from Gallows']},
+ {id:'marble', post:1, kind:'film', title:'Man of Marble', author:'Andrzej Wajda', aKeys:['wajda','vajda'], tAlt:['The Man of Marble','Czlowiek z marmuru']},
+ {id:'plastic', post:1, kind:'film', title:'Plastic Jesus', author:'Lazar Stojanović', aKeys:['stojanovic','stoyanovic','stojanovich'], tAlt:['Plasticni Isus']},
+ {id:'havel', post:1, kind:'text', title:'The Power of the Powerless', author:'Václav Havel', aKeys:['havel'], tAlt:['Power of Powerless']},
+ {id:'noman', post:1, kind:'film', title:'No Man’s Land', author:'Danis Tanović', aKeys:['tanovic','tanovich'], tAlt:['No Mans Land','No Man Land','Nicija zemlja']},
+ {id:'debt', post:1, kind:'film', title:'The Debt', author:'Krzysztof Krauze', aKeys:['krauze','krause'], tAlt:['Debt','Dlug']},
+ {id:'turbofolk', post:1, kind:'music', title:'Turbo-folk', author:'', aKeys:[], tAlt:['Turbofolk','Turbo folk','Turbo-folk music']},
+ {id:'hiphop', post:1, kind:'music', title:'Bosnian hip-hop', author:'', aKeys:[], tAlt:['Bosnian hip hop','Bosnian hiphop','Hip-hop','Hip hop','Bosnian rap']},
+ {id:'zabuzhko', post:1, kind:'text', title:'“Reinventing the Poet”', author:'Oksana Zabuzhko', aKeys:['zabuzhko','zabuzko','zabuzhka'], tAlt:['Reinventing the Poet','Reinventing a Poet','Reinventing Poet']},
+ {id:'andrukhovych', post:1, kind:'text', title:'“The Central Eastern Revision”', author:'Yuri Andrukhovych', aKeys:['andrukhovych','andruhovych','andrukhovich','andruhovich'], tAlt:['The Central Eastern Revision','Central-Eastern Revision','Central Eastern Revision','The Central-Eastern European Revision','Central East Revision']},
+ {id:'zhadan', post:1, kind:'text', title:'“The Percentage of Suicides Among Clowns”', author:'Serhiy Zhadan', aKeys:['zhadan','zadan','jadan'], tAlt:['The Percentage of Suicides Among Clowns','Percentage of Suicides Among Clowns','Percent of Suicides Among Clowns','Suicides Among Clowns','Percentage of Suicide Among Clowns']},
+ {id:'heshe', post:1, kind:'text', title:'“He and She”', author:'Olha Kobylianska', aKeys:['kobylianska','kobylyanska','kobylanska','kobylianskaya','kobilianska'], tAlt:['He and She','He & She','She and He']},
+ {id:'bayonet', post:1, kind:'text', title:'“The Bayonet and the Needle”', author:'Eliezer Shteynbarg', aKeys:['shteynbarg','shtaynbarg','steinbarg','shteinbarg','steinberg','shteynberg','shtaynberg'], tAlt:['The Bayonet and the Needle','Bayonet and Needle','The Needle and the Bayonet','Bayonet and the Needle']},
+ {id:'serf', post:0, kind:'text', title:'“Notes of a Serf Woman”', author:'M. E. Vasilieva', aKeys:['vasilieva','vasilyeva','vasileva'], tAlt:['Notes of a Serf Woman','Notes of Serf Woman','Notes from a Serf Woman']},
+ {id:'khotilov', post:0, kind:'text', title:'“Khotilov: Project for the Future”', author:'Alexander Radishchev', aKeys:['radishchev','radischev','radishev','radiscev'], tAlt:['Khotilov','Khotilov Project for the Future','Project for the Future','Journey from St Petersburg to Moscow','A Journey from St. Petersburg to Moscow']},
+ {id:'miracle', post:0, kind:'text', title:'The Supposed Miracle', author:'Wojciech Bogusławski', aKeys:['boguslawski','boguslavski','boguslawsky'], tAlt:['Supposed Miracle','The Supposed Miracle or Cracovians and Highlanders','Cracovians and Highlanders','Krakowiacy i Gorale']},
+ {id:'maimon', post:0, kind:'text', title:'The Autobiography of Solomon Maimon', author:'Solomon Maimon', aKeys:['maimon','maimon solomon','salomon maimon'], tAlt:['Autobiography of Solomon Maimon','Autobiography','Solomon Maimon Autobiography','Maimon Autobiography','Lebensgeschichte']},
+ {id:'marko', post:0, kind:'text', title:'Marko songs', author:'Oral epic (coll. Vuk Karadžić)', aKeys:['vuk','karadzic','karadjic','oral','anonymous','folk','traditional','unknown','none'], tAlt:['Songs of Marko Kraljevic','Marko Kraljevic','Marko Kraljevic songs','The Marko songs','Songs of Marko','Songs of the Serbian People']},
+ {id:'deadsouls', post:0, kind:'text', title:'Dead Souls', author:'Nikolai Gogol', aKeys:['gogol','hohol'], tAlt:['The Dead Souls']},
+ {id:'granny', post:0, kind:'text', title:'Granny', author:'Božena Němcová', aKeys:['nemcova','nemtsova'], tAlt:['Babicka','The Grandmother','Grandmother','The Granny']},
+ {id:'sergius', post:0, kind:'text', title:'“Father Sergius”', author:'Leo Tolstoy', aKeys:['tolstoy','tolstoi','tolstoj'], tAlt:['Father Sergius','Otets Sergii','Father Sergei']},
+ {id:'catechism', post:0, kind:'text', title:'“Catechism of a Revolutionary”', author:'Sergei Nechaev', aKeys:['nechaev','nechayev','necaev'], tAlt:['Catechism of a Revolutionary','Catechism of the Revolutionist','Catechism of a Revolutionist','Revolutionary Catechism','Catechism of the Revolutionary']},
+ {id:'palehorse', post:0, kind:'text', title:'The Pale Horse', author:'Boris Savinkov', aKeys:['savinkov','ropshin'], tAlt:['Pale Horse']},
+ {id:'svejk', post:0, kind:'text', title:'The Good Soldier Švejk', author:'Jaroslav Hašek', aKeys:['hasek','hashek'], tAlt:['Good Soldier Svejk','The Good Soldier Schweik','Svejk','The Good Soldier Svejk and His Fortunes in the World War']},
+];
+const W = Object.fromEntries(WORKS.map(w=>[w.id,w]));
+const CARDS = DATA.cards.filter(c=>W[c.work]);
+const ESSAY = DATA.essay || {works:{},themes:[],prompts:[],pairs:[]};
+const C = Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const cardsOf = id => CARDS.filter(c=>c.work===id);
+const plainTitle = w => w.title.replace(/[“”]/g,'');
+const whoLabel = w => w.kind==='film' ? 'Director' : w.kind==='music' ? 'Artist' : 'Author';
+
+/* ---------- tiny DOM helper ---------- */
+function h(tag, attrs, ...kids){
+  const e=document.createElement(tag);
+  if(attrs) for(const k in attrs){ const v=attrs[k]; if(v==null||v===false) continue;
+    if(k==='class') e.className=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v);
+    else if(k==='value') e.value=v; else if(k==='checked'||k==='disabled') e[k]=!!v; else e.setAttribute(k,v===true?'':v); }
+  for(const kid of kids.flat(Infinity)){ if(kid==null||kid===false) continue; e.append(kid.nodeType?kid:document.createTextNode(String(kid))); }
+  return e;
+}
+const main = document.getElementById('main');
+function titleEl(w){ // quoted titles upright, others italic (as in the exam's title bank)
+  return /^“/.test(w.title) || w.kind==='music' || w.id==='epigram' || w.id==='marko' || w.id==='szlengel' ? h('span',null,w.title) : h('i',null,w.title);
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+/* ---------- storage ---------- */
+const KEY='slavTrainer.v1';
+const def = ()=>({cards:{}, conf:{}, settings:{mode:'ladder', pre:false, bc:true}, mocks:[], essay:{themes:{},prompts:{},pairs:0,evidence:0,plans:0}, days:{}});
+let S = (()=>{ try{ const d=def(), s=JSON.parse(localStorage.getItem(KEY)||'{}'); return Object.assign(d,s,{settings:Object.assign(d.settings,s.settings||{}), essay:Object.assign(d.essay,s.essay||{})}); }catch(e){ return def(); } })();
+const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+const st = id => S.cards[id] || (S.cards[id]={level:1, box:0, due:0, seen:0, right:0, wrong:0, bc:null});
+const today = ()=> new Date().toISOString().slice(0,10);
+const MIN=60000, DAY=86400000;
+/* ---------- answer history (what you typed + Codex feedback) ---------- */
+const LOGKEY='slavTrainer.log.v1';
+let LOG=(()=>{ try{ return JSON.parse(localStorage.getItem(LOGKEY)||'[]'); }catch(e){ return []; } })();
+function logSave(e){ if(!LOG.includes(e)) LOG.push(e); if(LOG.length>1500) LOG=LOG.slice(-1500);
+  try{ localStorage.setItem(LOGKEY,JSON.stringify(LOG)); }catch(x){}
+  if(AI) fetch('/api/log',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entry:e})}).catch(()=>{});
+  return e; }
+function logNew(type,title,context,parts,meta){ return logSave({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), t:new Date().toISOString(), type, title, context:context||'', parts:parts.filter(x=>x[1]&&String(x[1]).trim()), meta:meta||{}}); }
+
+/* ---------- AI grading (only when served by grade_server.py) ---------- */
+let AI=false;
+if(location.protocol.startsWith('http')) fetch('/api/ping').then(r=>r.json()).then(j=>{ if(j&&j.ok){ AI=true; if(!document.querySelector('textarea')||!document.activeElement||!/TEXTAREA|INPUT/.test(document.activeElement.tagName)) render(); } }).catch(()=>{});
+async function aiCall(kind,data){
+  const r=await fetch('/api/grade',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,data})});
+  let j; try{ j=await r.json(); }catch(e){ throw new Error('The grading helper did not answer.'); }
+  if(!r.ok||j.error) throw new Error(j.error||('Error '+r.status)); return j;
+}
+const wi = id => { const w=W[id], e=ESSAY.works[id]||{}; return {title:plainTitle(w), author_or_director:w.author||'various artists', kind:w.kind, period:w.post?'post-midterm':'pre-midterm', about:e.gist, characters:e.characters, citable_details:e.evidence}; };
+const idData = (card,b,c) => ({work:wi(card.work), item_kind:card.kind||'passage', passage_or_scene:card.text||'(a film still)', model_answer:{speaker:card.speaker, characters:card.characters, themes:card.themes}, student:{B_speaker_and_characters:b||'', C_themes:c||''}});
+const promptData = p => ({question:p.text, constraints:p.constraints, model_thesis:p.thesis, model_outline:p.outline.map(o=>({work:plainTitle(W[o.work]),point:o.point,evidence:o.evidence})), model_comparison:p.compare});
+function aiResultEl(r){
+  const sc = r.b_score!=null ? `Speaker and characters ${r.b_score} / 2 · Themes ${r.c_score} / 3` : `Score ${r.score} / ${r.max}`;
+  return h('dl',{class:'model'},h('dt',null,'Codex grade'),h('dd',null,h('b',null,sc)),h('dd',null,r.feedback),
+    r.strengths&&r.strengths.length?[h('dt',null,'Strengths'),h('dd',null,h('ul',{class:'tight'},r.strengths.map(x=>h('li',null,x))))]:null,
+    r.fixes&&r.fixes.length?[h('dt',null,'To fix'),h('dd',null,h('ul',{class:'tight'},r.fixes.map(x=>h('li',null,x))))]:null);
+}
+function aiBox(store, kind, dataFn, opts={}){ // store.ai = {state:'busy'|'done'|'err', r, err}
+  const box=h('div',{style:'margin:10px 0'});
+  const run=async()=>{ store.ai={state:'busy'}; store._draw(); try{ const r=await aiCall(kind,dataFn()); store.ai={state:'done',r}; if(store.logEntry){ store.logEntry.ai=r; logSave(store.logEntry); } if(opts.onDone) opts.onDone(r); }catch(e){ store.ai={state:'err',err:String(e.message||e)}; } store._draw(); };
+  const draw=()=>{ const a=store.ai;
+    if(!AI){ box.replaceChildren(h('p',{class:'small muted'},'AI grading is off in this window. Open the app with “Start Trainer.command” to have Codex grade this.')); return; }
+    if(!a) box.replaceChildren(h('button',{class:'btn ghost sm',onclick:run},opts.label||'Grade with Codex'));
+    else if(a.state==='busy') box.replaceChildren(h('p',{class:'small muted'},'Codex is reading your answer… this usually takes 10–30 seconds.'));
+    else if(a.state==='done') box.replaceChildren(aiResultEl(a.r));
+    else box.replaceChildren(h('div',{class:'verdict warn'},'Grading failed: '+a.err),h('button',{class:'btn ghost sm',onclick:run},'Try again')); };
+  store._draw=draw; draw(); return box;
+}
+
+/* ---------- answer matching ---------- */
+const STOP = new Set(['the','a','an','of','to']);
+function norm(s){ return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/gi,'l').toLowerCase().replace(/&/g,' and ').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(t=>t && !STOP.has(t)).join(' '); }
+function lev(a,b){ if(a===b) return 0; const m=a.length,n=b.length; if(!m) return n; if(!n) return m; let prev=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++){ cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); } prev=cur; } return prev[n]; }
+const tol = n => n<=4?0 : n<=8?1 : n<=14?2 : 3;
+const close = (a,b)=> a && b && lev(a,b) <= tol(Math.max(a.length,b.length));
+function titleMatches(w, input){ const x=norm(input); if(!x) return false; return [w.title, ...(w.tAlt||[])].some(t=>close(x,norm(t))); }
+function whichWork(input){ return WORKS.find(w=>titleMatches(w,input)) || null; }
+// returns 'ok' | 'amb' | 'no'
+function authorMatches(w, input){ const x=norm(input); if(w.kind==='music') return 'ok'; if(!x) return 'no';
+  const toks=x.split(' ');
+  if(close(x,norm(w.author))) return 'ok';
+  for(const k of w.aKeys){ const nk=norm(k); if(nk.includes(' ')){ if(x===nk || (' '+x+' ').includes(' '+nk+' ')) return 'ok'; } else if(toks.some(t=>close(t,nk))) return 'ok'; }
+  if(w.amb && w.amb.some(k=>toks.some(t=>close(t,k)))) { // surname alone: which Mandelstam?
+    const other = WORKS.find(o=>o!==w && o.amb); if(other && other.aKeys.some(k=>x.includes(norm(k)))) return 'no'; return 'amb'; }
+  return 'no';
+}
+
+/* ---------- deck + scheduling ---------- */
+let pairFilter = null; // [idA,idB] when drilling a confusion pair
+function deck(){ if(pairFilter) return CARDS.filter(c=>pairFilter.includes(c.work)); return CARDS.filter(c=>S.settings.pre || W[c.work].post); }
+function activeWorks(){ return WORKS.filter(w=>S.settings.pre || w.post); }
+let recent=[]; let contrast=null;
+function nextCard(){
+  const now=Date.now(), d=deck(); if(!d.length) return null;
+  const notRecent = d.filter(c=>!recent.includes(c.id));
+  const pool = notRecent.length ? notRecent : d;
+  const lastWork = recent.length ? C[recent[recent.length-1]]?.work : null;
+  if(contrast){ const cw=contrast; contrast=null; const cs=pool.filter(c=>c.work===cw); if(cs.length){ const fresh=cs.filter(c=>!S.cards[c.id]||S.cards[c.id].due<=now); return pick(fresh.length?fresh:cs); } }
+  const due = pool.filter(c=>S.cards[c.id] && S.cards[c.id].seen && S.cards[c.id].due<=now).sort((a,b)=>S.cards[a.id].due-S.cards[b.id].due);
+  const fresh = pool.filter(c=>!S.cards[c.id] || !S.cards[c.id].seen);
+  if(due.length && (!fresh.length || due.length>6 || Math.random()<0.7)) return pick(due.slice(0,3));
+  if(fresh.length){ // spread new cards across works: least-seen work first
+    const seenBy={}; for(const c of d){ const s=S.cards[c.id]; if(s&&s.seen) seenBy[c.work]=(seenBy[c.work]||0)+1; }
+    let cand=fresh.filter(c=>c.work!==lastWork); if(!cand.length) cand=fresh;
+    const min=Math.min(...cand.map(c=>seenBy[c.work]||0));
+    return pick(cand.filter(c=>(seenBy[c.work]||0)===min)); }
+  const rest = pool.slice().sort((a,b)=>S.cards[a.id].due-S.cards[b.id].due);
+  return pick(rest.slice(0,4));
+}
+function applyGrade(card, level, ok){
+  const s=st(card.id), now=Date.now(); s.seen++; ok?s.right++:s.wrong++;
+  const dkey=today(); S.days[dkey]=S.days[dkey]||{n:0,ok:0}; S.days[dkey].n++; if(ok) S.days[dkey].ok++;
+  if(S.settings.mode==='ladder'){
+    if(ok){ if(s.level<3){ s.level++; s.due=now+3*MIN; } else { s.box=Math.min((s.box||0)+1,4); s.due=now+[0,20*MIN,DAY,3*DAY,6*DAY][s.box]; } }
+    else { s.level=Math.max(1,s.level-1); s.box=0; s.due=now+MIN; }
+  } else { s.due = now + (ok ? 15*MIN : MIN); if(ok && level===3) s.box=Math.max(s.box||0,1); if(!ok) s.box=0; }
+}
+function noteConfusion(rightId, guessId){ if(!guessId||guessId===rightId) return; const k=[rightId,guessId].sort().join('|'); S.conf[k]=(S.conf[k]||0)+1; contrast=guessId; }
+function cardProgress(c){ const s=S.cards[c.id]; if(!s||!s.seen) return 0; return Math.min(1,(s.level-1)/2*0.6 + Math.min(s.box||0,2)/2*0.4); }
+function counts(){ const now=Date.now(), d=deck(); let due=0,fresh=0,solid=0; for(const c of d){ const s=S.cards[c.id]; if(!s||!s.seen) fresh++; else { if(s.due<=now) due++; if(s.level===3&&s.box>=1) solid++; } } return {due,fresh,solid,total:d.length}; }
+
+/* ---------- navigation ---------- */
+const VIEWS = [['id','Identify'],['mock','Mock exam'],['essay','Essays'],['progress','Progress'],['history','History']];
+let view='id', keyHandler=null, tick=null;
+function go(v){ view=v; keyHandler=null; if(tick){clearInterval(tick);tick=null;} render(); window.scrollTo(0,0); }
+function render(){
+  const nav=document.getElementById('nav'); nav.replaceChildren(...VIEWS.map(([k,l])=>h('button',{class:view===k?'on':'',onclick:()=>go(k)},l)));
+  ({id:renderId, mock:renderMock, essay:renderEssay, progress:renderProgress, history:renderHistory})[view]();
+}
+document.addEventListener('keydown',e=>{ if(document.querySelector('.overlay')){ if(e.key==='Escape') document.querySelector('.overlay').remove(); return; }
+  const t=e.target.tagName; if(t==='TEXTAREA'||t==='INPUT'||t==='SELECT') return; if(e.metaKey||e.ctrlKey||e.altKey) return; if(keyHandler) keyHandler(e); });
+
+/* ================= IDENTIFY ================= */
+let cur=null; // {card, level, phase:'answer'|'feedback'|'reveal', ok, pickT, pickA, typedT, typedA, tOk, aOk, mineB, mineC, msg}
+const LEVEL_NAME={1:'Title from the bank',2:'Title + author from lists',3:'Write it from memory'};
+function startCard(){ const card=nextCard(); if(!card){ cur=null; return; }
+  const mode=S.settings.mode; const level = mode==='ladder' ? st(card.id).level : +mode;
+  cur={card, level, phase:'answer', pickT:null, pickA:null, typedT:'', typedA:'', mineB:'', mineC:''};
+}
+function finalize(){ if(!cur||cur.done) return; cur.done=true; applyGrade(cur.card, cur.level, cur.ok); recent.push(cur.card.id); if(recent.length>4) recent.shift(); save(); }
+function nextId(){ finalize(); startCard(); renderId(); window.scrollTo(0,0); }
+
+function renderId(){
+  if(!CARDS.length){ main.replaceChildren(h('div',{class:'panel'},'No cards were built into this file.')); return; }
+  if(!cur) startCard();
+  const cn=counts(), dd=S.days[today()]||{n:0,ok:0};
+  const modeSeg = h('div',{class:'seg'}, [['ladder','Ladder'],['1','1 · Title'],['2','2 · Title + author'],['3','3 · Write']].map(([k,l])=>
+    h('button',{class:S.settings.mode===k?'on':'',title:k==='ladder'?'Each passage climbs from mode 1 to 3 as you get it right':'Force this mode for every card',onclick:()=>{S.settings.mode=k;save();cur=null;renderId();}},l)));
+  const deckSeg = h('div',{class:'seg'}, [[false,'Post-midterm (ID-eligible)'],[true,'All texts']].map(([k,l])=>
+    h('button',{class:(!pairFilter&&S.settings.pre===k)?'on':'',onclick:()=>{S.settings.pre=k;pairFilter=null;save();cur=null;renderId();}},l)));
+  const top = h('div',{class:'row spread'}, h('div',{class:'row'},modeSeg,deckSeg),
+    h('label',{style:'margin:0;text-transform:none;letter-spacing:0;font-weight:400;font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer'},
+      h('input',{type:'checkbox',checked:S.settings.bc,onchange:e=>{S.settings.bc=e.target.checked;save();renderId();}}),'Speaker + theme step'));
+  const stats = h('div',{class:'row',style:'margin-top:10px'},
+    pairFilter && h('span',{class:'pill acc'},'Pair drill: '+pairFilter.map(i=>plainTitle(W[i])).join(' vs ')),
+    pairFilter && h('button',{class:'btn ghost sm',onclick:()=>{pairFilter=null;cur=null;renderId();}},'Exit pair drill'),
+    h('span',{class:'stat'},h('b',null,cn.due),' due'), h('span',{class:'stat'},h('b',null,cn.fresh),' new'),
+    h('span',{class:'stat'},h('b',null,cn.solid),' / ',cn.total,' solid'),
+    h('span',{class:'stat'},'today: ',h('b',null,dd.n),' answered',dd.n?` (${Math.round(100*dd.ok/dd.n)}% right)`:''));
+  const out=[top,stats];
+  if(!cur){ out.push(h('div',{class:'panel'},'No cards in this deck.')); main.replaceChildren(...out); return; }
+  const {card,level}=cur, w=W[card.work];
+  const kindLabel = {scene:'Film / video scene (stands in for a still)', lyric:'Song lyric', still:'Still', passage:'Passage'}[card.kind||'passage'];
+  const panel=h('div',{class:'panel'});
+  panel.append(h('div',{class:'row spread'}, h('div',{class:'row'},h('span',{class:'pill acc'},'Mode '+level),h('span',{class:'small muted'},LEVEL_NAME[level])), h('span',{class:'pill'},kindLabel)));
+  panel.append(cardBody(card));
+  if(cur.phase==='answer') panel.append(answerUI()); else panel.append(feedbackUI());
+  out.push(panel);
+  main.replaceChildren(...out);
+  const f=main.querySelector('[data-focus]'); if(f) f.focus();
+}
+function cardBody(card){
+  if(card.img) return h('img',{class:'still',src:card.img,alt:'Still to identify'});
+  const verse = card.kind==='lyric' || (/\n/.test(card.text) && !/\n\n/.test(card.text));
+  return h('div',{class:'passage'+(card.kind==='scene'?' scene':'')+(verse?' verse':'')},card.text);
+}
+function titleBank(onPick, selId, reveal){ // reveal: {right, wrong}
+  const ws=activeWorks(), kids=[]; let sawPre=false;
+  for(const w of (pairFilter? WORKS.filter(x=>x.post||S.settings.pre||pairFilter.includes(x.id)) : ws)){
+    if(!w.post && !sawPre){ sawPre=true; kids.push(h('div',{class:'sep'},'Pre-midterm')); }
+    let cls='opt'; if(reveal){ if(w.id===reveal.right) cls+=' right'; else if(w.id===reveal.wrong) cls+=' wrong'; } else if(selId===w.id) cls+=' sel';
+    kids.push(h('button',{class:cls,disabled:!!reveal,onclick:()=>onPick(w.id)},titleEl(w)));
+  }
+  return h('div',{class:'bank'},kids);
+}
+const AUTHORS = [...new Set(WORKS.filter(w=>w.author).map(w=>w.author))].sort((a,b)=>{ const k=s=>norm(s.replace(/\(.*\)/,'').trim().split(' ').pop()); return k(a)<k(b)?-1:1; });
+function authorBank(onPick, sel, reveal){
+  return h('div',{class:'bank narrow'},AUTHORS.map(a=>{ let cls='opt'; if(reveal){ if(a===reveal.right) cls+=' right'; else if(a===reveal.wrong) cls+=' wrong'; } else if(sel===a) cls+=' sel';
+    return h('button',{class:cls,disabled:!!reveal,onclick:()=>onPick(a)},a); }));
+}
+function answerUI(){
+  const {card,level}=cur, w=W[card.work], box=h('div');
+  if(level===1){
+    box.append(h('h3',null,'Which work is this?'), titleBank(id=>{ cur.pickT=id; cur.ok=(id===w.id); if(!cur.ok) noteConfusion(w.id,id); cur.phase='feedback'; renderId(); }));
+    keyHandler=null;
+  } else if(level===2){
+    const needA = w.kind!=='music';
+    const submit=()=>{ if(!cur.pickT || (needA&&!cur.pickA)) return; cur.tOk=cur.pickT===w.id; cur.aOk=!needA||cur.pickA===w.author; cur.ok=cur.tOk&&cur.aOk; if(!cur.tOk) noteConfusion(w.id,cur.pickT); cur.phase='feedback'; renderId(); };
+    box.append(h('h3',null,'Title'), titleBank(id=>{cur.pickT=id; renderId();}, cur.pickT));
+    box.append(h('h3',null,'Author / director'), authorBank(a=>{cur.pickA=a; renderId();}, cur.pickA),
+      h('p',{class:'small muted'},'For the two music genres there is no single author: pick the title only.'));
+    const ready = cur.pickT && (cur.pickA || (W[cur.pickT] && W[cur.pickT].kind==='music' && w.kind==='music'));
+    box.append(h('div',{class:'row'},h('button',{class:'btn',disabled:!ready,onclick:()=>{ if(w.kind==='music'||cur.pickA) submit(); else { cur.aOk=false; cur.tOk=cur.pickT===w.id; cur.ok=false; if(!cur.tOk) noteConfusion(w.id,cur.pickT); cur.phase='feedback'; renderId(); } }},'Check'), h('span',{class:'small muted'},h('kbd',null,'Enter'))));
+    keyHandler=e=>{ if(e.key==='Enter' && cur.pickT && (cur.pickA||w.kind==='music')) submit(); };
+  } else {
+    const tIn=h('input',{type:'text',placeholder:'Title of the work',value:cur.typedT,'data-focus':true,autocomplete:'off',spellcheck:'false'});
+    const aIn=h('input',{type:'text',placeholder:'Author, or director for a film (leave blank for a music genre)',value:cur.typedA,autocomplete:'off',spellcheck:'false'});
+    const msg=h('div',{class:'small',style:'color:var(--warn);min-height:20px;margin-top:6px'},cur.msg||'');
+    const submit=()=>{ cur.typedT=tIn.value; cur.typedA=aIn.value; if(!cur.typedT.trim()){ tIn.focus(); return; }
+      const am=authorMatches(w,cur.typedA);
+      if(am==='amb' && !cur.ambAsked){ cur.ambAsked=true; cur.msg='Which Mandelstam? Add the first name, then check again.'; renderId(); main.querySelectorAll('input[type=text]')[1].focus(); return; }
+      cur.tOk=titleMatches(w,cur.typedT); cur.aOk=am==='ok'; cur.ok=cur.tOk&&cur.aOk;
+      if(!cur.tOk){ const g=whichWork(cur.typedT); if(g) noteConfusion(w.id,g.id); }
+      cur.phase='feedback'; renderId(); };
+    const onKey=e=>{ if(e.key==='Enter'){ e.preventDefault(); if(e.target===tIn && !aIn.value) aIn.focus(); else submit(); } };
+    tIn.addEventListener('keydown',onKey); aIn.addEventListener('keydown',onKey);
+    box.append(h('div',{class:'two'},h('div',null,h('label',null,'Title'),tIn),h('div',null,h('label',null,'Author / director'),aIn)), msg,
+      h('div',{class:'row',style:'margin-top:8px'},h('button',{class:'btn',onclick:submit},'Check'),h('span',{class:'small muted'},'Spelling and accents are forgiven.')));
+    keyHandler=null;
+  }
+  return box;
+}
+function feedbackUI(){
+  const {card,level}=cur, w=W[card.work], box=h('div');
+  if(level===1) box.append(titleBank(()=>{},null,{right:w.id,wrong:cur.ok?null:cur.pickT}));
+  const ansLine = h('div',{class:'ans'}, w.author? w.author+', ' : '', titleEl(w), w.kind==='film'?' (film)':'', w.kind==='music'?' (genre; no single author)':'');
+  let v;
+  if(cur.ok) v=h('div',{class:'verdict ok'},'Correct.',ansLine);
+  else {
+    const bits=[];
+    if(level===1) bits.push('You chose '+plainTitle(W[cur.pickT])+'.');
+    if(level===2){ if(!cur.tOk) bits.push('Title: you chose '+plainTitle(W[cur.pickT])+'.'); if(!cur.aOk) bits.push('Author: you chose '+(cur.pickA||'nobody')+'.'); if(cur.tOk) bits.push('Title was right.'); else if(cur.aOk&&w.author) bits.push('Author was right.'); }
+    if(level===3){ bits.push('You wrote: “'+cur.typedT+'”'+(cur.typedA?' by “'+cur.typedA+'”':'')+'.'); if(cur.tOk) bits.push('Title was right.'); else if(cur.aOk&&w.author) bits.push('Author was right.'); }
+    v=h('div',{class:'verdict bad'},'Not quite. '+bits.join(' '),ansLine);
+  }
+  box.append(v);
+  if(!cur.ok && level===3) box.append(h('div',{class:'row'},h('button',{class:'btn ghost sm',onclick:()=>{cur.ok=true;cur.tOk=cur.aOk=true;cur.override=true;renderId();}},'My answer was right (count it)')));
+  if(cur.override) box.append(h('p',{class:'small muted'},'Counted as correct.'));
+  const confused = !cur.ok && cur.pickT && cur.pickT!==w.id ? W[cur.pickT] : null;
+
+  const model = ()=> h('dl',{class:'model'},
+    card.speaker && [h('dt',null,card.kind==='lyric'?'Performer / song':'Speaker'),h('dd',null,card.speaker)],
+    card.characters && [h('dt',null,card.kind==='scene'||card.kind==='still'?'Who appears':'Characters referred to'),h('dd',null,card.characters)],
+    card.themes && [h('dt',null,'Theme (model answer)'),h('dd',null,card.themes)],
+    card.tell && [h('dt',null,'How to recognise it'),h('dd',null,card.tell)],
+    confused && ESSAY.works[confused.id] && [h('dt',null,'You mixed it up with '+plainTitle(confused)),h('dd',null,ESSAY.works[confused.id].gist+' A card from it comes next.')]);
+
+  if(!S.settings.bc){
+    box.append(model(), h('div',{class:'row'},h('button',{class:'btn','data-focus':true,onclick:nextId},'Next'),h('span',{class:'small muted'},h('kbd',null,'Enter')),
+      h('button',{class:'btn ghost sm',onclick:()=>workSheet(w.id)},'Study sheet')));
+    keyHandler=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); nextId(); } };
+    return box;
+  }
+  if(cur.phase==='feedback'){
+    const b=h('textarea',{placeholder: card.kind==='scene'||card.kind==='still' ? 'Who appears in this shot?' : 'Who is speaking? Who else is referred to?','data-focus':true},cur.mineB);
+    const c=h('textarea',{placeholder:'One or two themes, and how this passage develops them in the work as a whole'},cur.mineC);
+    const reveal=()=>{ cur.mineB=b.value; cur.mineC=c.value; cur.phase='reveal'; renderId(); };
+    [b,c].forEach(t=>t.addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){ e.preventDefault(); reveal(); } }));
+    box.append(h('h3',null,'Now parts B and C'), h('div',{class:'two'},h('div',null,h('label',null,'B · Speaker and characters'),b),h('div',null,h('label',null,'C · Theme'),c)),
+      h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:reveal},'Reveal model answer'),h('span',{class:'small muted'},'Typing is optional: answering in your head works too. ',h('kbd',null,'⌘'),' ',h('kbd',null,'Enter'))));
+    keyHandler=e=>{ if(e.key==='Enter'){ e.preventDefault(); reveal(); } };
+  } else {
+    if(cur.mineB||cur.mineC) box.append(h('div',{class:'model'},h('dt',{style:'font:600 12px var(--sans);letter-spacing:.4px;text-transform:uppercase;color:var(--muted)'},'Your answer'),cur.mineB&&h('div',{class:'mine'},'B: '+cur.mineB),cur.mineC&&h('div',{class:'mine'},'C: '+cur.mineC)));
+    box.append(model());
+    if(cur.mineB||cur.mineC) box.append(aiBox(cur,'id',()=>idData(card,cur.mineB,cur.mineC)));
+    const rate=n=>{ if(cur.mineB||cur.mineC){ cur.logEntry=logNew('id','ID · '+plainTitle(w), card.text||'(film still)', [['B · speaker and characters',cur.mineB],['C · themes',cur.mineC]], {card:card.id, idCorrect:!!cur.ok, self:['missed','partly','got it'][n]}); if(cur.ai&&cur.ai.state==='done'){ cur.logEntry.ai=cur.ai.r; logSave(cur.logEntry); } } st(card.id).bc=n; if(n===0){ /* bring it back soon even if the ID was right */ cur.bcMiss=true; } finalize(); if(cur.bcMiss){ const s=st(card.id); s.due=Math.min(s.due,Date.now()+8*MIN); save(); } cur.done=true; startCard(); renderId(); window.scrollTo(0,0); };
+    box.append(h('div',{class:'row'},h('span',{class:'small muted'},'How was your speaker + theme answer?'),
+      h('button',{class:'btn bad sm',onclick:()=>rate(0)},'1 · Missed'),h('button',{class:'btn mid sm',onclick:()=>rate(1)},'2 · Partly'),h('button',{class:'btn ok sm',onclick:()=>rate(2)},'3 · Got it'),
+      h('button',{class:'btn ghost sm',onclick:()=>workSheet(w.id)},'Study sheet')));
+    keyHandler=e=>{ if(e.key==='1') rate(0); else if(e.key==='2') rate(1); else if(e.key==='3'||e.key==='Enter') rate(2); };
+  }
+  return box;
+}
+
+/* ---------- study sheet ---------- */
+function workSheet(id){
+  const w=W[id], e=ESSAY.works[id]||{}, cs=cardsOf(id);
+  const tells=[...new Set(cs.filter(c=>S.cards[c.id]&&S.cards[c.id].seen&&c.tell).map(c=>c.tell))].slice(0,4);
+  const ov=h('div',{class:'overlay',onclick:ev=>{ if(ev.target===ov) ov.remove(); }},
+    h('div',{class:'sheet'},
+      h('div',{class:'row spread'},h('h1',null,titleEl(w)),h('button',{class:'btn ghost sm',onclick:()=>ov.remove()},'Close')),
+      h('p',null,(w.author?whoLabel(w)+': '+w.author:'Genre: various artists'),e.year?' · '+e.year:'',e.lang?' · '+e.lang:'',w.post?' · ID-eligible':' · essays only'),
+      e.gist&&h('p',{class:'prompt'},e.gist),
+      e.characters&&e.characters.length&&[h('h3',null,'Characters / key figures'),h('ul',{class:'tight'},e.characters.map(x=>h('li',null,x)))],
+      e.evidence&&e.evidence.length&&[h('h3',null,'Citable details for essays'),h('ul',{class:'tight'},e.evidence.map(x=>h('li',null,x)))],
+      tells.length&&[h('h3',null,'How to recognise it (from cards you have seen)'),h('ul',{class:'tight'},tells.map(x=>h('li',null,x)))]));
+  document.body.append(ov);
+}
+
+/* ================= MOCK EXAM ================= */
+let mock=null;
+function newMock(){
+  const works=shuffle(WORKS.filter(w=>w.post && cardsOf(w.id).length)).slice(0,10);
+  mock={items:works.map(w=>({card:pick(cardsOf(w.id)), use:false, a:'', t:'', b:'', c:''})), start:Date.now(), phase:'write'};
+}
+function renderMock(){
+  if(!mock){
+    main.replaceChildren(h('h1',null,'Mock exam: Part I'),
+      h('div',{class:'panel'},h('p',null,'Ten items from ten different post-midterm works. Choose seven and answer each in full: author or director and title, speaker and characters, and one or two themes. Seven points each, 49 in total, as on the real exam.'),
+        h('p',{class:'muted'},'Author and title are checked automatically. You grade your own speaker and theme answers against the model. Film stills are replaced by written scene descriptions unless you have added stills.'),
+        h('button',{class:'btn',onclick:()=>{newMock();renderMock();}},'Start a mock exam')),
+      S.mocks.length ? h('div',{class:'panel'},h('h3',{style:'margin-top:0'},'Past mocks'),h('table',null,h('tr',null,h('th',null,'Date'),h('th',null,'Score'),h('th',null,'Time')),
+        S.mocks.slice().reverse().map(m=>h('tr',null,h('td',null,m.date),h('td',null,m.score+' / 49'),h('td',null,m.mins+' min'))))) : null);
+    return;
+  }
+  if(mock.phase==='write') return renderMockWrite();
+  renderMockGrade();
+}
+function fmt(ms){ const s=Math.floor(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function renderMockWrite(){
+  const timer=h('span',{class:'timer'},fmt(Date.now()-mock.start));
+  if(tick) clearInterval(tick); tick=setInterval(()=>{ timer.textContent=fmt(Date.now()-mock.start); },1000);
+  const chosen=()=>mock.items.filter(i=>i.use).length;
+  const countEl=h('b',null,chosen());
+  const submitBtn=h('button',{class:'btn',disabled:chosen()!==7,onclick:()=>{ clearInterval(tick); tick=null; mock.elapsed=Date.now()-mock.start; mock.phase='grade'; gradeMockA(); renderMock(); window.scrollTo(0,0); }},'Hand in');
+  const out=[h('div',{class:'row spread'},h('h1',null,'Mock exam: Part I'),h('div',{class:'row'},timer,h('span',{class:'small muted'},'aim for about 5 min per ID'))),
+    h('div',{class:'panel'},h('h3',{style:'margin-top:0'},'Title bank of primary texts since the midterm'),h('p',null,WORKS.filter(w=>w.post).flatMap((w,i)=>[i?'; ':'',titleEl(w)])))];
+  mock.items.forEach((it,i)=>{
+    const body=h('div',{style:it.use?'':'display:none'});
+    const bind=(k,el)=>{ el.addEventListener('input',()=>{ it[k]=el.value; }); return el; };
+    body.append(h('div',{class:'two'},h('div',null,h('label',null,'A · Author / director'),bind('a',h('input',{type:'text',value:it.a,autocomplete:'off'}))),h('div',null,h('label',null,'A · Title'),bind('t',h('input',{type:'text',value:it.t,autocomplete:'off'})))),
+      h('label',null,'B · Speaker and characters'),bind('b',h('textarea',null,it.b)),h('label',null,'C · Themes'),bind('c',h('textarea',{style:'min-height:90px'},it.c)));
+    const cb=h('input',{type:'checkbox',checked:it.use,onchange:e=>{ it.use=e.target.checked; body.style.display=it.use?'':'none'; countEl.textContent=chosen(); submitBtn.disabled=chosen()!==7; }});
+    out.push(h('div',{class:'panel'},h('div',{class:'row spread'},h('b',null,(i+1)+'.'),h('label',{style:'margin:0;display:flex;gap:6px;align-items:center;cursor:pointer'},cb,'Answer this one')),cardBody(it.card),body));
+  });
+  out.push(h('div',{class:'row'},submitBtn,h('span',{class:'stat'},countEl,' of 7 chosen'),h('button',{class:'btn ghost sm',onclick:()=>{ if(tick)clearInterval(tick); mock=null; renderMock(); }},'Abandon')));
+  main.replaceChildren(...out); keyHandler=null;
+}
+function gradeMockA(){ for(const it of mock.items){ if(!it.use) continue; const w=W[it.card.work]; it.tOk=titleMatches(w,it.t); it.aOk = w.kind==='music' ? it.tOk : authorMatches(w,it.a)==='ok'; it.bPts=null; it.cPts=null; } }
+function renderMockGrade(){
+  const used=mock.items.filter(i=>i.use);
+  const total=()=>used.reduce((s,it)=>s+(it.tOk?1:0)+(it.aOk?1:0)+(it.bPts||0)+(it.cPts||0),0);
+  const done=()=>used.every(it=>it.bPts!=null&&it.cPts!=null);
+  const scoreEl=h('b',null,total()), saveBtn=h('button',{class:'btn',disabled:!done()});
+  saveBtn.textContent='Save result';
+  saveBtn.onclick=()=>{ S.mocks.push({date:today(),score:total(),mins:Math.round(mock.elapsed/60000)});
+    for(const it of used){ const s=st(it.card.id), ok=it.tOk&&it.aOk; s.seen++; ok?s.right++:s.wrong++; if(!ok){ s.due=Date.now()+MIN; s.box=0; } s.bc = it.cPts>=2?2:it.cPts>=1?1:0; }
+    logNew('mock','Mock exam · '+total()+' / 49','Time '+fmt(mock.elapsed), used.map(it=>[plainTitle(W[it.card.work])+' ('+((it.tOk?1:0)+(it.aOk?1:0)+it.bPts+it.cPts)+' / 7)', 'A: '+(it.a||'—')+', '+(it.t||'—')+'\nB: '+(it.b||'—')+'\nC: '+(it.c||'—')+(it.ai&&it.ai.state==='done'?'\nCodex: '+it.ai.r.feedback:'')]), {score:total(), mins:Math.round(mock.elapsed/60000)});
+    save(); mock=null; renderMock(); };
+  const aiAll=async()=>{ mock.aiBusy=true; renderMockGrade(); const m=mock; let i=0;
+    const worker=async()=>{ while(i<used.length){ const it=used[i++]; try{ const r=await aiCall('id',idData(it.card,it.b,it.c)); it.bPts=r.b_score; it.cPts=r.c_score; it.ai={state:'done',r}; }catch(e){ it.ai={state:'err',err:String(e.message||e)}; } } };
+    await Promise.all([worker(),worker(),worker()]); m.aiBusy=false; if(mock===m&&view==='mock') renderMockGrade(); };
+  const out=[h('h1',null,'Mock exam: grading'),h('p',{class:'muted'},'Time: '+fmt(mock.elapsed)+'. Each ID is worth 7: author 1, title 1, speaker and characters 2, themes 3. Grade B and C yourself against the model, or let Codex do it and adjust.'),
+    AI ? h('div',{class:'row'},h('button',{class:'btn',disabled:!!mock.aiBusy,onclick:aiAll},mock.aiBusy?'Codex is grading seven answers… about a minute':'Grade B and C with Codex')) : h('p',{class:'small muted'},'AI grading is off in this window. Open the app with “Start Trainer.command” to have Codex grade B and C.')];
+  mock.items.forEach((it,i)=>{
+    const w=W[it.card.work], card=it.card;
+    const p=h('div',{class:'panel'},h('div',{class:'row spread'},h('b',null,(i+1)+'.'),h('span',{class:'pill'},it.use?'answered':'skipped')),cardBody(card),
+      h('div',{class:'verdict '+(it.use?(it.tOk&&it.aOk?'ok':'bad'):'warn')},
+        it.use ? `Author ${it.aOk?'✓':'✗'} (“${it.a||'—'}”) · Title ${it.tOk?'✓':'✗'} (“${it.t||'—'}”)` : 'Skipped.',
+        h('div',{class:'ans'},w.author?w.author+', ':'',titleEl(w))));
+    if(it.use){
+      const seg=(k,max)=>{ const s=h('div',{class:'seg'}); const draw=()=>{ s.replaceChildren(...Array.from({length:max+1},(_,n)=>h('button',{class:it[k]===n?'on':'',onclick:()=>{ it[k]=n; draw(); scoreEl.textContent=total(); saveBtn.disabled=!done(); }},String(n)))); }; draw(); return s; };
+      p.append(h('div',{class:'two'},
+        h('div',null,h('label',null,'B · yours'),h('div',{class:'mine'},it.b||'(blank)'),h('dl',{class:'model'},card.speaker&&[h('dt',null,'Speaker'),h('dd',null,card.speaker)],card.characters&&[h('dt',null,'Characters'),h('dd',null,card.characters)]),h('div',{class:'row'},h('span',{class:'small muted'},'Points (0–2)'),seg('bPts',2))),
+        h('div',null,h('label',null,'C · yours'),h('div',{class:'mine'},it.c||'(blank)'),h('dl',{class:'model'},h('dt',null,'Theme (model)'),h('dd',null,card.themes)),h('div',{class:'row'},h('span',{class:'small muted'},'Points (0–3)'),seg('cPts',3)))));
+      if(it.ai&&it.ai.state==='done') p.append(aiResultEl(it.ai.r)); else if(it.ai&&it.ai.state==='err') p.append(h('div',{class:'verdict warn'},'Codex could not grade this one: '+it.ai.err));
+    } else p.append(h('dl',{class:'model'},card.themes&&[h('dt',null,'Theme (model)'),h('dd',null,card.themes)],card.tell&&[h('dt',null,'How to recognise it'),h('dd',null,card.tell)]));
+    out.push(p);
+  });
+  out.push(h('div',{class:'row'},h('span',{class:'stat',style:'font-size:16px'},'Score: ',scoreEl,' / 49'),saveBtn,h('button',{class:'btn ghost sm',onclick:()=>{mock=null;renderMock();}},'Discard')));
+  main.replaceChildren(...out); keyHandler=null;
+}
+
+/* ================= ESSAYS ================= */
+let essayTab=null, ES={};
+const ETABS=[['themes','Theme → texts','Given a theme, name three or four texts that fit and a concrete scene for each.'],
+ ['outline','Five-minute outline','A likely prompt and a timer: thesis, one bullet per text, the comparison.'],
+ ['planner','Two-essay planner','Five prompts, pick two, assign texts. The exam rules are checked for you.'],
+ ['full','Full timed essay','Write one 300–500 word answer against the clock; Codex grades it out of 25.'],
+ ['pairs','Pairings','Two texts: one sentence on how they are alike, one on how they differ.'],
+ ['evidence','Evidence recall','One text: list the scenes, characters and symbols you could cite.']];
+function workChips(sel, onToggle, opts={}){ // sel: Set
+  const mk=w=>{ let cls='chip'+(w.kind==='film'?' film':''); if(opts.marks&&opts.marks[w.id]) cls+=' '+opts.marks[w.id]; else if(sel.has(w.id)) cls+=' sel';
+    return h('button',{class:cls,disabled:!!opts.locked,title:w.author||'various artists',onclick:()=>onToggle(w.id)},plainTitle(w)); };
+  return h('div',null,h('div',{class:'small muted'},'Post-midterm'),h('div',{class:'chips'},WORKS.filter(w=>w.post).map(mk)),h('div',{class:'small muted'},'Pre-midterm'),h('div',{class:'chips'},WORKS.filter(w=>!w.post).map(mk)));
+}
+function renderEssay(){
+  if(!ESSAY.prompts.length && !ESSAY.themes.length){ main.replaceChildren(h('div',{class:'panel'},'Essay data was not built into this file.')); return; }
+  const head=h('div',{class:'row spread'},h('h1',null,'Part II: essays'),essayTab&&h('button',{class:'btn ghost sm',onclick:()=>{essayTab=null;if(tick){clearInterval(tick);tick=null;}renderEssay();}},'← All drills'));
+  if(!essayTab){
+    main.replaceChildren(head,h('p',{class:'muted'},'Two essays out of five prompts, 300–500 words each, three or four texts per essay, at least five different texts across both. Prompts here are predictions modelled on the two official samples.'),
+      h('div',{class:'grid2'},ETABS.map(([k,t,d])=>h('div',{class:'tile',onclick:()=>{essayTab=k;ES={};renderEssay();}},h('b',null,t),h('span',{class:'muted small'},d)))));
+    keyHandler=null; return;
+  }
+  const body=({themes:essThemes,outline:essOutline,full:essFull,planner:essPlanner,pairs:essPairs,evidence:essEvidence})[essayTab]();
+  main.replaceChildren(head,...[body].flat()); keyHandler=null;
+}
+function leastDone(list, stat){ const min=Math.min(...list.map(x=>stat[x.id]||0)); return pick(list.filter(x=>(stat[x.id]||0)===min)); }
+
+function essThemes(){
+  if(!ES.theme){ ES={theme:leastDone(ESSAY.themes,S.essay.themes), sel:new Set(), shown:false}; }
+  const t=ES.theme, fits=Object.fromEntries(t.fits.map(f=>[f.work,f.how]));
+  const p=h('div',{class:'panel'},h('span',{class:'pill acc'},'Theme'),h('h2',{style:'margin-top:8px'},t.name),h('p',{class:'prompt'},t.question));
+  if(!ES.shown){
+    p.append(h('h3',null,'Pick three or four texts you would use'),workChips(ES.sel,id=>{ ES.sel.has(id)?ES.sel.delete(id):ES.sel.add(id); renderEssay(); }),
+      h('label',null,'One concrete scene, character or motif per text (optional)'),h('textarea',{oninput:e=>{ES.notes=e.target.value;}},ES.notes||''),
+      h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',disabled:ES.sel.size<1,onclick:()=>{ES.shown=true;S.essay.themes[t.id]=(S.essay.themes[t.id]||0)+1;save();if(ES.notes) ES.logEntry=logNew('theme','Theme · '+t.name,t.question,[['Texts chosen',[...ES.sel].map(i=>plainTitle(W[i])).join('; ')],['Notes',ES.notes]]);renderEssay();}},'Compare with the model set'),h('span',{class:'stat'},h('b',null,ES.sel.size),' chosen')));
+  } else {
+    const marks={}; ES.sel.forEach(id=>{ marks[id]=fits[id]?'right':'neutral'; });
+    const hit=[...ES.sel].filter(id=>fits[id]).length;
+    p.append(workChips(ES.sel,()=>{}, {marks,locked:true}),
+      h('p',null,`${hit} of your ${ES.sel.size} are in the model set.`, [...ES.sel].some(id=>!fits[id])?' The amber ones are not in the model set: usable only if you can name a concrete scene that fits.':''),
+      ES.notes&&h('div',{class:'mine'},ES.notes),
+      ES.notes&&aiBox(ES,'short',()=>({task:'Theme drill. The student was given a theme and asked to choose three or four course texts that fit it and to name one concrete scene, character or motif per text.',theme:t.name,question:t.question,model_set:t.fits.map(f=>({work:plainTitle(W[f.work]),how:f.how})),student:{chosen_texts:[...ES.sel].map(i=>plainTitle(W[i])),notes:ES.notes}})),
+      h('h3',null,'Model set'),h('dl',{class:'model'},t.fits.map(f=>[h('dt',null,(ES.sel.has(f.work)?'✓ ':'')+plainTitle(W[f.work])+(W[f.work].post?'':' (pre-midterm)')),h('dd',null,f.how)])),
+      h('button',{class:'btn',onclick:()=>{ES={};renderEssay();window.scrollTo(0,0);}},'Next theme'));
+  }
+  return p;
+}
+
+function checkRules(sel, cons){ // one essay
+  const ids=[...sel], post=ids.filter(i=>W[i].post).length, films=ids.filter(i=>W[i].kind==='film').length; const out=[];
+  const lo=cons.filmsOnly?3:(cons.minTexts||3), hi=cons.filmsOnly?Math.max(3,cons.maxTexts||4):(cons.maxTexts||4);
+  out.push([ids.length>=lo&&ids.length<=hi, lo===hi?`${lo} texts`:`${lo}–${hi} texts`+` (you have ${ids.length})`]);
+  if(cons.filmsOnly) out.push([ids.length>0&&films===ids.length,'feature films only']);
+  if(cons.minPost) out.push([post>=cons.minPost,`at least ${cons.minPost} from after the midterm (you have ${post})`]);
+  return out;
+}
+const rulesEl = rs => h('ul',{class:'rules'},rs.map(([ok,t])=>h('li',{class:ok?'y':'n'},t)));
+function modelOutline(p){ return h('dl',{class:'model'},h('dt',null,'Model thesis'),h('dd',null,p.thesis),
+  p.outline.map(o=>[h('dt',null,plainTitle(W[o.work])),h('dd',null,o.point,h('div',{class:'small muted'},'Cite: '+o.evidence))]),h('dt',null,'The comparison'),h('dd',null,p.compare)); }
+
+function essOutline(){
+  if(!ES.p){ ES={p:leastDone(ESSAY.prompts,S.essay.prompts), sel:new Set(), start:Date.now(), shown:false, thesis:'', bullets:'', cmp:''}; }
+  const p=ES.p, LIMIT=5*60000;
+  const timer=h('span',{class:'timer'});
+  const drawT=()=>{ const el=(ES.shown?ES.took:Date.now()-ES.start); timer.textContent=fmt(Math.abs(LIMIT-el)); timer.className='timer'+(el>LIMIT?' over':''); if(el>LIMIT) timer.textContent='+'+timer.textContent; };
+  drawT(); if(tick) clearInterval(tick); if(!ES.shown) tick=setInterval(drawT,1000);
+  const panel=h('div',{class:'panel'},h('div',{class:'row spread'},h('span',{class:'pill acc'},p.official?'Official sample prompt':'Predicted prompt'),timer),h('p',{class:'prompt'},p.text));
+  if(!ES.shown){
+    panel.append(h('label',null,'Thesis (one sentence that answers the question)'),h('textarea',{oninput:e=>{ES.thesis=e.target.value;}},ES.thesis),
+      h('label',null,'Texts'),workChips(ES.sel,id=>{ ES.sel.has(id)?ES.sel.delete(id):ES.sel.add(id); renderEssay(); }),rulesEl(checkRules(ES.sel,p.constraints||{})),
+      h('label',null,'One bullet per text: the claim, and the scene you will cite'),h('textarea',{style:'min-height:110px',oninput:e=>{ES.bullets=e.target.value;}},ES.bullets),
+      h('label',null,'The comparison (what ties them together or sets them apart)'),h('textarea',{oninput:e=>{ES.cmp=e.target.value;}},ES.cmp),
+      h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:()=>{ES.shown=true;ES.took=Date.now()-ES.start;clearInterval(tick);tick=null;S.essay.prompts[p.id]=(S.essay.prompts[p.id]||0)+1;save();if(ES.thesis||ES.bullets||ES.cmp) ES.logEntry=logNew('outline','Outline · '+fmt(ES.took),p.text,[['Thesis',ES.thesis],['Texts',[...ES.sel].map(i=>plainTitle(W[i])).join('; ')],['Bullets',ES.bullets],['Comparison',ES.cmp]],{prompt:p.id});renderEssay();}},'Compare with the model outline'),
+        h('button',{class:'btn ghost sm',onclick:()=>{const cur=ES.p;let n=cur;for(let i=0;i<8&&n===cur;i++)n=pick(ESSAY.prompts);ES={p:n,sel:new Set(),start:Date.now(),shown:false,thesis:'',bullets:'',cmp:''};renderEssay();}},'Different prompt')));
+  } else {
+    panel.append(h('div',{class:'two'},
+      h('div',null,h('h3',null,'Yours'),h('div',{class:'mine'},ES.thesis||'(no thesis)'),h('div',{class:'chips'},[...ES.sel].map(i=>h('span',{class:'chip'},plainTitle(W[i])))),rulesEl(checkRules(ES.sel,p.constraints||{})),h('div',{class:'mine'},ES.bullets),h('div',{class:'mine'},ES.cmp)),
+      h('div',null,h('h3',null,'Model'),modelOutline(p))),
+      aiBox(ES,'outline',()=>Object.assign(promptData(p),{works_chosen:[...ES.sel].map(wi),student:{thesis:ES.thesis,texts:[...ES.sel].map(i=>plainTitle(W[i])),bullets:ES.bullets,comparison:ES.cmp,minutes_taken:Math.round(ES.took/6000)/10}})),
+      h('h3',null,'Check yourself'),h('ul',{class:'tight'},['The thesis answers the question and is not a list of texts.','Three or four texts, within the prompt’s constraints.','A specific scene, character or symbol for every text.','An explicit comparison, not summaries in a row.'].map(x=>h('li',null,x))),
+      h('p',{class:'small muted'},'The model is one good answer, not the only one. Different texts are fine if each has a concrete scene behind it.'),
+      h('button',{class:'btn',onclick:()=>{ES={};renderEssay();window.scrollTo(0,0);}},'Next prompt'));
+  }
+  return panel;
+}
+
+function essFull(){
+  if(!ES.p){ ES={p:leastDone(ESSAY.prompts,S.essay.prompts), start:Date.now(), shown:false, text:''}; }
+  const p=ES.p, wc=t=>(t.trim().match(/\S+/g)||[]).length;
+  const timer=h('span',{class:'timer'}), count=h('b',null,wc(ES.text));
+  const drawT=()=>{ timer.textContent=fmt(ES.shown?ES.took:Date.now()-ES.start); };
+  drawT(); if(tick) clearInterval(tick); if(!ES.shown) tick=setInterval(drawT,1000);
+  const panel=h('div',{class:'panel'},h('div',{class:'row spread'},h('span',{class:'pill acc'},p.official?'Official sample prompt':'Predicted prompt'),h('div',{class:'row'},timer,h('span',{class:'small muted'},'aim for 20–25 min'))),h('p',{class:'prompt'},p.text));
+  if(!ES.shown){
+    const ta=h('textarea',{style:'min-height:340px;font:16px/1.6 var(--serif)',placeholder:'Plan for a minute or two, then write 3–4 paragraphs.',oninput:e=>{ES.text=e.target.value;count.textContent=wc(ES.text);}},ES.text);
+    panel.append(ta,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn',onclick:()=>{ if(wc(ES.text)<20){ ta.focus(); return; } ES.shown=true;ES.took=Date.now()-ES.start;clearInterval(tick);tick=null;S.essay.prompts[p.id]=(S.essay.prompts[p.id]||0)+1;S.essay.essays=(S.essay.essays||0)+1;save();ES.logEntry=logNew('essay','Essay · '+wc(ES.text)+' words in '+fmt(ES.took),p.text,[['Essay',ES.text]],{prompt:p.id,words:wc(ES.text)});renderEssay();window.scrollTo(0,0);}},'Finish'),
+      h('span',{class:'stat'},count,' words (target 300–500)'),
+      h('button',{class:'btn ghost sm',onclick:()=>{const c=ES.p;let n=c;for(let i=0;i<8&&n===c;i++)n=pick(ESSAY.prompts);ES={p:n,start:Date.now(),shown:false,text:''};renderEssay();}},'Different prompt')));
+  } else {
+    const n=wc(ES.text);
+    panel.append(h('p',{class:'stat'},h('b',null,n),' words in ',h('b',null,fmt(ES.took)),n<300?' · under the 300-word minimum':n>500?' · over 500 words':''),
+      h('div',{class:'mine',style:'font-style:normal;color:var(--ink);font:16px/1.6 var(--serif)'},ES.text),
+      aiBox(ES,'essay',()=>Object.assign(promptData(p),{works_in_model:p.outline.map(o=>wi(o.work)),all_course_texts:WORKS.map(w=>plainTitle(w)+(w.author?' ('+w.author+')':'')+(w.post?'':' [pre-midterm]')),student:{essay:ES.text,word_count:n,minutes_taken:Math.round(ES.took/6000)/10}}),{label:'Grade this essay with Codex'}),
+      h('h3',null,'One model plan for this prompt'),modelOutline(p),
+      h('button',{class:'btn',onclick:()=>{ES={};renderEssay();window.scrollTo(0,0);}},'Next prompt'));
+  }
+  return panel;
+}
+
+function essPlanner(){
+  if(!ES.five){ ES={five:shuffle(ESSAY.prompts).slice(0,5), chosen:[], sels:{}, shown:false}; }
+  const out=[h('p',{class:'muted'},'Step 1: choose two of the five. Step 2: give each one three or four texts. The planner checks the exam rules across both essays.')];
+  ES.five.forEach((p,i)=>{ const on=ES.chosen.includes(p.id);
+    out.push(h('div',{class:'pick'+(on?' sel':''),onclick:()=>{ if(ES.shown) return; if(on) ES.chosen=ES.chosen.filter(x=>x!==p.id); else if(ES.chosen.length<2){ ES.chosen.push(p.id); ES.sels[p.id]=ES.sels[p.id]||new Set(); } renderEssay(); }},h('b',null,(i+1)+'. '),h('span',{class:'prompt'},p.text))); });
+  if(ES.chosen.length===2){
+    const ps=ES.chosen.map(id=>ESSAY.prompts.find(p=>p.id===id)), sets=ps.map(p=>ES.sels[p.id]);
+    const union=new Set([...sets[0],...sets[1]]), shared=[...sets[0]].filter(x=>sets[1].has(x));
+    ps.forEach((p,i)=>{ out.push(h('div',{class:'panel'},h('span',{class:'pill acc'},'Essay '+(i+1)),h('p',{class:'prompt'},p.text),
+      workChips(sets[i],id=>{ if(ES.shown) return; sets[i].has(id)?sets[i].delete(id):sets[i].add(id); renderEssay(); },{locked:ES.shown}),rulesEl(checkRules(sets[i],p.constraints||{})),
+      ES.shown&&modelOutline(p))); });
+    const cross=[[union.size>=5,`at least five different texts across both essays (you have ${union.size})`],[shared.length<=1,shared.length?`at most one text in both essays (shared: ${shared.map(i=>plainTitle(W[i])).join(', ')})`:'at most one text in both essays (none shared)']];
+    const allOk=cross.every(r=>r[0]) && ps.every((p,i)=>checkRules(sets[i],p.constraints||{}).every(r=>r[0]));
+    out.push(h('div',{class:'panel'},h('h3',{style:'margin-top:0'},'Across both essays'),rulesEl(cross),
+      ES.shown ? h('button',{class:'btn',onclick:()=>{ES={};renderEssay();window.scrollTo(0,0);}},'New set of five')
+        : h('div',{class:'row'},h('button',{class:'btn',disabled:!allOk,onclick:()=>{ES.shown=true;S.essay.plans=(S.essay.plans||0)+1;save();renderEssay();}},'Plan is legal: show model outlines'),!allOk&&h('span',{class:'small muted'},'Fix the rules marked ✗ first.'))));
+  }
+  return out;
+}
+
+function essPairs(){
+  if(!ES.pair){ ES={pair:pick(ESSAY.pairs),shown:false,a:'',b:''}; }
+  const pr=ES.pair, A=W[pr.a], B=W[pr.b];
+  const p=h('div',{class:'panel'},h('div',{class:'row'},h('span',{class:'pill acc'},'Pair'),h('button',{class:'btn ghost sm',onclick:()=>workSheet(A.id)},plainTitle(A)),h('span',{class:'muted'},'and'),h('button',{class:'btn ghost sm',onclick:()=>workSheet(B.id)},plainTitle(B))),
+    h('p',{class:'small muted'},(A.author||'various')+' · '+(B.author||'various')+'. Click a title for its study sheet.'));
+  if(!ES.shown) p.append(h('label',null,'Alike: one sentence'),h('textarea',{oninput:e=>{ES.a=e.target.value;}},ES.a),h('label',null,'Different: one sentence'),h('textarea',{oninput:e=>{ES.b=e.target.value;}},ES.b),
+    h('div',{style:'margin-top:10px'},h('button',{class:'btn',onclick:()=>{ES.shown=true;S.essay.pairs++;save();if(ES.a||ES.b) ES.logEntry=logNew('pair','Pairing · '+plainTitle(A)+' / '+plainTitle(B),'',[['Alike',ES.a],['Different',ES.b]]);renderEssay();}},'Reveal')));
+  else p.append((ES.a||ES.b)&&h('div',{class:'mine'},[ES.a,ES.b].filter(Boolean).join('\n')),(ES.a||ES.b)&&aiBox(ES,'short',()=>({task:'Pairing drill. The student was given two course texts and asked for one sentence on how they are alike and one on how they differ.',works:[wi(pr.a),wi(pr.b)],model:{alike:pr.alike,differ:pr.differ},student:{alike:ES.a,differ:ES.b}})),h('dl',{class:'model'},h('dt',null,'Alike'),h('dd',null,pr.alike),h('dt',null,'Different'),h('dd',null,pr.differ)),
+    h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{ES={};renderEssay();}},'Next pair'),
+      h('button',{class:'btn ghost sm',onclick:()=>{ const ws=shuffle(WORKS.filter(w=>ESSAY.works[w.id])); ES={pair:{a:ws[0].id,b:ws[1].id,alike:'(random pair: no model answer. Compare the two study sheets.)',differ:ESSAY.works[ws[0].id].gist+' / '+ESSAY.works[ws[1].id].gist},shown:false,a:'',b:''}; renderEssay(); }},'Random pair (no model)')));
+  return p;
+}
+
+function essEvidence(){
+  const pool=WORKS.filter(w=>ESSAY.works[w.id]);
+  if(!ES.w){ ES={w:pick(pool),shown:false,mine:''}; }
+  const w=ES.w, e=ESSAY.works[w.id];
+  const p=h('div',{class:'panel'},h('span',{class:'pill acc'},w.post?'Post-midterm':'Pre-midterm'),h('h2',{style:'margin-top:8px'},titleEl(w)),h('p',{class:'muted'},w.author||'various artists'));
+  if(!ES.shown) p.append(h('label',null,'From memory: three specific scenes, characters, motifs or symbols you could cite'),h('textarea',{style:'min-height:120px',oninput:ev=>{ES.mine=ev.target.value;}},ES.mine),
+    h('div',{style:'margin-top:10px'},h('button',{class:'btn',onclick:()=>{ES.shown=true;S.essay.evidence++;save();if(ES.mine) ES.logEntry=logNew('evidence','Evidence · '+plainTitle(w),'',[['Recalled',ES.mine]]);renderEssay();}},'Reveal')));
+  else p.append(ES.mine&&h('div',{class:'mine'},ES.mine),ES.mine&&aiBox(ES,'short',()=>({task:'Evidence recall. The student was given one course text and asked to list from memory three specific scenes, characters, motifs or symbols they could cite in an essay.',work:wi(w.id),student:{recalled:ES.mine}})),h('dl',{class:'model'},h('dt',null,'What it is about'),h('dd',null,e.gist),h('dt',null,'Characters / key figures'),h('dd',null,h('ul',{class:'tight'},(e.characters||[]).map(x=>h('li',null,x)))),h('dt',null,'Citable details'),h('dd',null,h('ul',{class:'tight'},(e.evidence||[]).map(x=>h('li',null,x))))),
+    h('button',{class:'btn',onclick:()=>{ES={};renderEssay();}},'Next text'));
+  return p;
+}
+
+/* ================= PROGRESS ================= */
+function renderProgress(){
+  const rows=WORKS.filter(w=>cardsOf(w.id).length).map(w=>{ const cs=cardsOf(w.id); let seen=0,r=0,n=0,bc=0,bcn=0,prog=0;
+    for(const c of cs){ const s=S.cards[c.id]; prog+=cardProgress(c); if(s&&s.seen){ seen++; r+=s.right; n+=s.right+s.wrong; if(s.bc!=null){ bc+=s.bc; bcn++; } } }
+    return {w,total:cs.length,seen,acc:n?Math.round(100*r/n):null,bc:bcn?bc/bcn:null,prog:prog/cs.length}; });
+  const bcLabel=x=>x==null?'—':x>=1.5?'strong':x>=0.8?'partial':'weak';
+  const tbl=(list)=>h('table',null,h('tr',null,h('th',null,'Work'),h('th',null,'Author / director'),h('th',null,'Seen'),h('th',null,'ID accuracy'),h('th',null,'Speaker + theme'),h('th',null,'Mastery')),
+    list.map(r=>h('tr',{class:'click',onclick:()=>workSheet(r.w.id)},h('td',null,titleEl(r.w)),h('td',{class:'muted'},r.w.author||'various'),h('td',null,r.seen+' / '+r.total),h('td',null,r.acc==null?'—':r.acc+'%'),h('td',null,bcLabel(r.bc)),h('td',null,h('div',{class:'meter'},h('span',{style:'width:'+Math.round(100*r.prog)+'%'}))))));
+  const conf=Object.entries(S.conf).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const days=Object.entries(S.days).sort().slice(-7);
+  const out=[h('h1',null,'Progress'),h('p',{class:'muted'},'Mastery fills as a passage climbs the three modes and then survives spaced reviews. Click a row for its study sheet.'),
+    h('div',{class:'panel'},h('h3',{style:'margin-top:0'},'Post-midterm (ID-eligible)'),tbl(rows.filter(r=>r.w.post))),
+    rows.some(r=>!r.w.post)&&h('div',{class:'panel'},h('h3',{style:'margin-top:0'},'Pre-midterm (essays only)'),tbl(rows.filter(r=>!r.w.post))),
+    h('div',{class:'panel'},h('h3',{style:'margin-top:0'},'Texts you mix up'),
+      conf.length? h('table',null,conf.map(([k,n])=>{ const [a,b]=k.split('|'); if(!W[a]||!W[b]) return null; return h('tr',null,h('td',null,plainTitle(W[a]),' ↔ ',plainTitle(W[b])),h('td',null,n+'×'),h('td',{style:'text-align:right'},h('button',{class:'btn ghost sm',onclick:()=>{pairFilter=[a,b];cur=null;go('id');}},'Drill this pair'))); }))
+        : h('p',{class:'muted'},'Nothing yet. When you pick the wrong work, the pair shows up here.')),
+    h('div',{class:'panel'},h('h3',{style:'margin-top:0'},'Last days'),days.length?h('table',null,h('tr',null,h('th',null,'Day'),h('th',null,'Answered'),h('th',null,'Right')),days.map(([d,v])=>h('tr',null,h('td',null,d),h('td',null,v.n),h('td',null,v.n?Math.round(100*v.ok/v.n)+'%':'—')))):h('p',{class:'muted'},'No answers yet.'),
+      h('p',{class:'small muted'},`Essay drills done: ${Object.values(S.essay.themes).reduce((a,b)=>a+b,0)} themes, ${Object.values(S.essay.prompts).reduce((a,b)=>a+b,0)} outlines, ${S.essay.plans||0} plans, ${S.essay.essays||0} full essays, ${S.essay.pairs} pairings, ${S.essay.evidence} evidence recalls. Mock exams: ${S.mocks.length}.`)),
+    h('div',{class:'row'},h('button',{class:'btn ghost sm',onclick:()=>{ if(resetArmed){ S=def(); save(); cur=null; resetArmed=false; renderProgress(); } else { resetArmed=true; renderProgress(); } }},resetArmed?'Click again to erase all progress':'Reset all progress'),
+      resetArmed&&h('button',{class:'btn ghost sm',onclick:()=>{resetArmed=false;renderProgress();}},'Cancel'))];
+  main.replaceChildren(...out.filter(Boolean)); keyHandler=null;
+}
+let resetArmed=false;
+
+/* ================= HISTORY ================= */
+let histFilter='all', histOpen=new Set(), histClear=false;
+const HTYPES=[['all','All'],['id','IDs'],['mock','Mock exams'],['essay','Essays'],['outline','Outlines'],['theme','Themes'],['pair','Pairings'],['evidence','Evidence']];
+function renderHistory(){
+  const list=LOG.filter(e=>histFilter==='all'||e.type===histFilter).slice().reverse();
+  const when=t=>{ const d=new Date(t); return d.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); };
+  const grade=e=>!e.ai?'':e.ai.b_score!=null?`B ${e.ai.b_score}/2 · C ${e.ai.c_score}/3`:`${e.ai.score} / ${e.ai.max}`;
+  const out=[h('h1',null,'History'),h('p',{class:'muted'},'Everything you typed for speaker and theme answers, mock exams and essay drills, with Codex’s feedback when you asked for it. Stored in this browser'+(AI?' and in answers_log.jsonl in the trainer folder.':'. Open the app with “Start Trainer.command” to also keep a copy on disk.')),
+    h('div',{class:'row spread'},h('div',{class:'seg'},HTYPES.map(([k,l])=>h('button',{class:histFilter===k?'on':'',onclick:()=>{histFilter=k;renderHistory();}},l))),
+      h('div',{class:'row'},h('button',{class:'btn ghost sm',disabled:!LOG.length,onclick:()=>{ const a=h('a',{href:URL.createObjectURL(new Blob([JSON.stringify(LOG,null,1)],{type:'application/json'})),download:'slavic_trainer_history.json'}); document.body.append(a); a.click(); a.remove(); }},'Export'),
+        h('button',{class:'btn ghost sm',disabled:!LOG.length,onclick:()=>{ if(histClear){ LOG=[]; try{localStorage.setItem(LOGKEY,'[]');}catch(x){} histClear=false; } else histClear=true; renderHistory(); }},histClear?'Click again to clear the browser copy':'Clear')))];
+  if(!list.length) out.push(h('div',{class:'panel muted'},'Nothing here yet. Entries appear when you type an answer and reveal the model.'));
+  for(const e of list.slice(0,200)){
+    const open=histOpen.has(e.id);
+    const p=h('div',{class:'panel',style:'padding:12px 16px;margin:8px 0'},
+      h('div',{class:'row spread',style:'cursor:pointer',onclick:()=>{ open?histOpen.delete(e.id):histOpen.add(e.id); renderHistory(); }},
+        h('div',null,h('b',null,e.title),h('span',{class:'small muted'},'  '+when(e.t))),
+        h('div',{class:'row'},e.meta&&e.meta.self&&h('span',{class:'pill'},'self: '+e.meta.self),grade(e)&&h('span',{class:'pill acc'},grade(e)),h('span',{class:'muted'},open?'▾':'▸'))));
+    if(open){
+      if(e.context) p.append(h('div',{class:'passage',style:'font-size:15px'},e.context));
+      p.append(h('dl',{class:'model'},e.parts.map(([l,t])=>[h('dt',null,l),h('dd',{style:'white-space:pre-wrap'},t)])));
+      if(e.ai) p.append(aiResultEl(e.ai));
+    }
+    out.push(p);
+  }
+  if(list.length>200) out.push(h('p',{class:'small muted'},'Showing the latest 200 of '+list.length+'. Export has all of them.'));
+  main.replaceChildren(...out); keyHandler=null;
+}
+
+render();
+</script>
+</body>
+</html>
