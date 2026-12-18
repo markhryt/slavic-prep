@@ -4,17 +4,33 @@ A study app for the Slavic Cultures final: passage identification (Part I) and e
 It is one HTML file that runs in your browser. AI grading of your written answers is optional and uses
 either the Codex CLI (your ChatGPT account) or the Antigravity CLI (your Google account).
 
-## Windows: one-file setup
+## Windows: one-step setup
 
-1. Download this repository (green **Code** button → **Download ZIP**, then unzip) or `git clone` it.
-2. Double-click **`Start Trainer (Windows).bat`**.
+Open **PowerShell** (Start menu, type "PowerShell"), paste this one line and press Enter:
 
-The first time, it installs Python if you do not have it, asks which AI grader you want
-(Antigravity with a Google account, Codex with a ChatGPT account, or none), installs it, opens the
-sign-in page, and starts the trainer in your browser. After that, double-click the same file whenever
-you want to study. If Windows shows a "Windows protected your PC" box, click **More info** →
-**Run anyway**. If Python was only just installed and the script says it cannot see it yet, close the
-window and run the file again.
+```
+irm https://raw.githubusercontent.com/markhryt/slavic-prep/main/setup.ps1 | iex
+```
+
+That is all. You do not need git, Python or a download first. The script:
+
+1. puts the trainer in a `slavic-prep` folder in your user folder;
+2. installs Python if you do not have it;
+3. asks which AI grader you want (1 = Antigravity with a Google account, 2 = Codex with a ChatGPT
+   account, 3 = none), installs it, opens the sign-in page, and checks that it really answers;
+4. opens the trainer in your browser and puts a **Slavic Exam Trainer** shortcut on your Desktop.
+
+If a step fails, the script tells you and opens the trainer anyway, without AI grading. Leave the
+PowerShell window open while you study.
+
+**Next time:** double-click the Desktop shortcut, or paste the same line again (this also updates the
+trainer; your saved answers are kept).
+
+If it says Python is not available yet right after installing it, open a new PowerShell window and
+paste the line again. To switch grader later, run `$env:GRADER = "codex"` (or `"agy"`, or `"none"`)
+before pasting the line.
+
+Already have the folder? Double-click `Start Trainer (Windows).bat` inside it.
 
 ## Quick start (no setup, no AI grading)
 

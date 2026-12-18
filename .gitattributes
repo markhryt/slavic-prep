@@ -4,3 +4,4 @@
 *.html text eol=lf
 *.json text eol=lf
 *.jpg binary
+*.ps1 text eol=crlf

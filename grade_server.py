@@ -34,6 +34,8 @@ def pick_grader():
     if "--grader" in sys.argv[1:-1]:
         want = sys.argv[sys.argv.index("--grader") + 1]
     want = {"antigravity": "agy"}.get(want.lower(), want.lower())
+    if want == "none":
+        return None, None
     if want and want not in GRADERS:
         sys.exit("Unknown grader %r: use codex or agy." % want)
     for name in ([want] if want else list(GRADERS)):
@@ -233,8 +235,9 @@ def main():
     try:
         srv = ThreadingHTTPServer((HOST, PORT), Handler)
     except OSError:
-        print("The trainer already seems to be running. Opening", url)
-        webbrowser.open(url)
+        print("The trainer already seems to be running at", url)
+        if "--no-open" not in sys.argv:
+            webbrowser.open(url)
         return
     print("Slavic exam trainer running at", url)
     if GRADER_BIN:
